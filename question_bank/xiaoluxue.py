@@ -66,17 +66,16 @@ def _strip_html(text: str, counter: list[int] | None = None) -> str:
     if not text:
         return ""
     text = _decode_entities(text)
-    # 先保留图片信息，避免被直接清空
+    # 保留图片：统一成 <img src="...">，无 src 时用占位
     def _img_repl(match: re.Match) -> str:
         src = match.group(1)
-        alt = match.group(2)
-        return alt or src or ""
+        return f'<img src="{src}">' if src else "[图片]"
 
-    text = re.sub(r'<img[^>]*src="([^"]+)"[^>]*alt="([^"]*)"[^>]*>', _img_repl, text, flags=re.IGNORECASE)
-    text = re.sub(r'<img[^>]*src="([^"]+)"[^>]*>', lambda m: m.group(1), text, flags=re.IGNORECASE)
+    text = re.sub(r'<img[^>]*src="([^"]+)"[^>]*>', _img_repl, text, flags=re.IGNORECASE)
     text = _mark_answer_blanks(text, counter)
     text = re.sub(r"<br\s*/?>", "\n", text, flags=re.IGNORECASE)
-    text = re.sub(r"<[^>]+>", "", text)
+    # 去掉除 img 之外的标签
+    text = re.sub(r"<(?!img\b)[^>]+>", "", text)
     text = re.sub(r"[ \t]+", " ", text)
     text = re.sub(r"\n{3,}", "\n\n", text)
     return text.strip()
@@ -148,10 +147,11 @@ def _format_option_rows(rows: List[List[str]]) -> List[str]:
     return lines
 
 
-def _collect_answer_lines(container: Dict) -> List[str]:
+def _collect_answer_lines(container: Dict, *, keep_raw_html: bool = False) -> List[str]:
     """提取答案行，每行可能包含多个空格分隔的 key/val。
 
     若 key/val 都为空则跳过；允许只有选项字母（多选题常见）。
+    keep_raw_html=True 时保留 HTML（含 img），不清洗。
     """
     qa = container.get("questionAnswer", {})
     matrix = qa.get("answerOptionMatrix")
@@ -165,8 +165,8 @@ def _collect_answer_lines(container: Dict) -> List[str]:
         for cell in row:
             if not isinstance(cell, dict):
                 continue
-            key = _clean_field(cell.get("optionKey") or "")
-            val = _clean_field(cell.get("optionVal") or "")
+            key = _clean_field(cell.get("optionKey") or "", keep_raw_html=keep_raw_html)
+            val = _clean_field(cell.get("optionVal") or "", keep_raw_html=keep_raw_html)
             if not key and not val:
                 continue
             text = f"{key} {val}".strip()
@@ -283,7 +283,7 @@ def build_question_text_bundle(question_json: Dict, *, keep_raw_html: bool = Tru
         # 叶子节点：生成作答区域
         idx = sub_index_counter[0]
         sub_index_counter[0] += 1
-        ans_lines = _collect_answer_lines(node)
+        ans_lines = _collect_answer_lines(node, keep_raw_html=keep_raw_html)
         stem, assigned_indices = _render_stem_with_blanks(
             stem_raw,
             len(ans_lines),
@@ -314,7 +314,7 @@ def build_question_text_bundle(question_json: Dict, *, keep_raw_html: bool = Tru
         return text_parts, answer_parts, slots
 
     question_lines, answer_parts, slots = _process_node(question_json, [])
-    analysis = _clean_field((question_json.get("questionExplanation") or "").strip())
+    analysis = _clean_field((question_json.get("questionExplanation") or "").strip(), keep_raw_html=keep_raw_html)
 
     return {
         "question_id": question_id,

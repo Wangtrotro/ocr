@@ -82,7 +82,7 @@ def run_experiment(config: Dict[str, Any], *, base_dir: Path | None = None) -> P
 
         for case in cases:
             try:
-                question = repo.fetch(case["question_id"])
+                question = repo.fetch(case["question_id"], keep_raw_html=config.get("keep_raw_html", False))
                 student_answers = _map_student_answers(question, case["rows"])
             except Exception as exc:
                 log_mapping_error(case, exc, locals().get("question") or {})
@@ -192,6 +192,7 @@ def _append_summary(summary_rows: list[dict[str, Any]], result: dict) -> None:
                     "result": slot.get("result"),
                     "duration": slot.get("duration"),
                     "gold_label": slot.get("gold_label"),
+                    "nonsense_result": slot.get("nonsense_result"),
                 }
                 summary_rows.append(row)
 
@@ -286,6 +287,7 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--name", help="运行名称，默认使用时间戳")
     parser.add_argument("--model-name", default="doubao-seed-1-6-251015", help="模型名称，含 doubao 则自动用 ark，否则 openrouter")
     parser.add_argument("--enable-doubao-thinking", action="store_true", help="豆包模型是否开启 thinking（仅 doubao 有效）")
+    parser.add_argument("--keep-raw-html", action="store_true", help="题干/答案/解析保留原始 HTML")
     parser.add_argument(
         "--as-image",
         help="逗号分隔，支持 question,answer,analysis，指示哪些字段按图文混排拆分",
@@ -308,6 +310,7 @@ def main() -> None:
             "model": args.model_name,
         },
         "thinking": args.enable_doubao_thinking,
+        "keep_raw_html": args.keep_raw_html,
         "as_image": [x.strip() for x in (args.as_image.split(",") if args.as_image else []) if x.strip()],
     }
     run_experiment(config, base_dir=BASE_DIR)

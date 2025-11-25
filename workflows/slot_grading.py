@@ -51,7 +51,7 @@ def _build_parts(
     *,
     as_image: set[str],
 ) -> List[Any]:
-    """组合提示文本与图片 URL。"""
+    """组合提示文本与图片 URL（正确性判定）。"""
     parts: List[Any] = []
     _prompt = """请作为一名中学主观题批改老师，依据题目信息与学生的图片作答判断其正确性。
 
@@ -59,6 +59,37 @@ def _build_parts(
 1. 场景是日常作业，作答过程允许有一定跳过，主要检查结果和关键步骤的正确性
 2. 数理化运算公式中如果学生答案和标准答案公式等价，也判断为正确
 3. 填空题答案中的'/'往往代表多个答案，只需满足一个即可"""
+
+    parts.append(_prompt)
+    parts.extend(_maybe_split(f"【题目】: {question_text}", use_image="question" in as_image))
+    if analysis_text:
+        parts.extend(_maybe_split(f"【整体解析】: {analysis_text}", use_image="analysis" in as_image))
+    parts.extend(_maybe_split(f"【作答区域{slot_index}】对应的【标准答案】: {std_answer}", use_image="answer" in as_image))
+
+    # 学生作答：若 answer_type 表示图片（白板/拍照），则将 URL 单独作为 image_url
+    ans_content = (student_answer or {}).get("content") or ""
+    ans_type = (student_answer or {}).get("answer_type") or ""
+    img_types = {"白板", "拍照"}
+    if ans_type in img_types and ans_content.strip().startswith(("http://", "https://")):
+        parts.append(f"【作答区域{slot_index}】对应的【学生作答】:")
+        parts.append(ans_content.strip())
+    else:
+        parts.extend(_maybe_split(f"【作答区域{slot_index}】对应的【学生作答】: {ans_content}", use_image=False))
+    return parts
+
+
+def _build_parts_for_scribble(
+    question_text: str,
+    analysis_text: str,
+    std_answer: str,
+    student_answer: dict,
+    slot_index: int,
+    *,
+    as_image: set[str],
+) -> List[Any]:
+    """组合提示文本与图片 URL（胡乱作答判定）。"""
+    parts: List[Any] = []
+    _prompt = "请判断【学生作答】中的图片是否为学生的胡乱作答（乱涂乱画/和题目内容完全无关/无关内容），如果没有图片只有文字，则输出正常。只输出“正常”或“乱涂乱画”。"
 
     parts.append(_prompt)
     parts.extend(_maybe_split(f"【题目】: {question_text}", use_image="question" in as_image))
@@ -124,6 +155,39 @@ async def _grade_slot(client, question: dict, student_answer: dict, slot: dict, 
         max_retries=2,
     )
 
+    # 胡乱作答判定
+    scribble_content = ""
+    ans_text = (student_answer or {}).get("content") or ""
+    if ans_text.strip().startswith(("http://", "https://")):
+        scribble_parts = _build_parts_for_scribble(
+            question.get("question_text", ""),
+            question.get("analysis_text", ""),
+            slot.get("answer", ""),
+            student_answer or {"content": ""},
+            slot_idx,
+            as_image=as_image,
+        )
+        scribble_prompt = "请判断学生作答是否为胡乱作答（乱涂乱画/无关内容）。只输出“正常”或“乱涂乱画”。"
+        def _pre_scribble(resp):
+            if isinstance(resp, dict):
+                return resp.get("content") or ""
+            return resp or ""
+        def _val_scribble(text: str):
+            enums = ("正常", "乱涂乱画")
+            matches = [lbl for lbl in enums if text.strip() == lbl]
+            if len(matches) == 1:
+                return True, ""
+            if len(matches) == 0:
+                return False, f"未找到合法标签，期望之一: {list(enums)}"
+            return False, f"匹配到多个标签: {matches}"
+        scribble_raw = await retry_with_validator(
+            lambda: client.call_multi_image_model_async(parts=scribble_parts, prompt=scribble_prompt, extra_body=doubao_think_extra_body(thinking)),
+            validator=_val_scribble,
+            preprocessor=_pre_scribble,
+            max_retries=1,
+        )
+        scribble_content = scribble_raw.get("content") if isinstance(scribble_raw, dict) else scribble_raw
+
     duration = round(time.time() - start, 3)
     content = raw.get("content") if isinstance(raw, dict) else raw
     reasoning = raw.get("reasoning_content") if isinstance(raw, dict) else None
@@ -139,6 +203,7 @@ async def _grade_slot(client, question: dict, student_answer: dict, slot: dict, 
         "result": label,
         "raw_response": content,
         "reasoning_content": reasoning,
+        "nonsense_result": scribble_content,
         "duration": duration,
         "gold_label": (student_answer or {}).get("label", ""),
     }

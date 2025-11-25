@@ -3,7 +3,7 @@
 uv run python -m scripts.sample_answer_records \
   --src data/sub_questions/many_space_question_answer_record_ocr_1113_1119_v4.csv \
   --dst data/sub_questions/sample_for_eval.csv \
-  --per-subject 200 \
+  --per-subject 500 \
   --seed 42
 
 # 过滤作答完整的记录（可忽略填充或截断）
@@ -12,24 +12,26 @@ uv run python -m scripts.filter_answer_records \
   --src data/sub_questions/sample_for_eval.csv \
   --dst data/sub_questions/sample_for_eval_filtered.csv \
   --question-storage data/json_data \
-  --max-per-subject 40
+  --max-per-subject 200
 
 # 运行评测（示例：开启 thinking，题干/答案/解析图文混排）
-# dataset 必填：CSV 路径；question-storage 选填：题目 JSON 目录；output-dir 选填：输出目录；concurrency 选填：并发数；model-name 选填：模型名；enable-doubao-thinking 选填：豆包思考；as-image 选填：图文混排的字段列表
+# dataset 必填：CSV 路径；question-storage 选填：题目 JSON 目录；output-dir 选填：输出目录；concurrency 选填：并发数；model-name 选填：模型名；enable-doubao-thinking 选填：豆包思考；as-image 选填：图文混排的字段列表（question,answer,analysis）；keep-raw-html 选填：题目解析等保留原始 HTML
 uv run python -m experiments.runner \
   --dataset data/sub_questions/sample_for_eval_filtered.csv \
   --question-storage data/json_data \
   --output-dir runs \
-  --concurrency 4 \
+  --concurrency 10 \
   --model-name doubao-seed-1-6-251015 \
+  --keep-raw-html \
   --as-image answer,analysis
 
-# 渲染 HTML 报告
-# run_dir 必填：包含 results/*.json 的目录；output 选填：输出 HTML 路径
+# 渲染 HTML 报告（按学科拆分，可选抽样）
+# run_dir 必填；output 选填；sample-nonsense-cap 选填：每学科最大样本数（按乱涂乱画占比分配，0 表示不过滤）；disable-nonsense-control 选填：关闭乱涂乱画比例控制
 uv run python -m rendering.html_renderer \
-  runs/20251125-150023
+  runs/20251125-195513 \
+  --sample-nonsense-cap 40
 
 # 计算评测指标
 # run_dir 必填：包含 results/*.json 的目录；output 选填：输出路径，默认写到 run_dir/metrics.json
 uv run python -m metric.compute_metrics \
-  --run_dir runs/20251125-150023
+  --run_dir runs/20251125-195513

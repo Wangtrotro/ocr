@@ -38,10 +38,17 @@ def _save_subject_csvs(run_dir: Path, dataset_path: Path | None) -> None:
         "space_content",
         "space_answer_type",
         "space_label",
+        "nonsense_result",
+        "题目序号",
     ]
     keep_cols = [c for c in needed if c in df.columns]
     base = dataset_path.stem
     for subj, sub_df in df.groupby("subject_name"):
+        sub_df = sub_df.copy()
+        # 题目序号：按 answer_record_id 去重排序后编号
+        unique_ids = sub_df["answer_record_id"].drop_duplicates().tolist()
+        order_map = {arid: idx + 1 for idx, arid in enumerate(unique_ids)}
+        sub_df["题目序号"] = sub_df["answer_record_id"].map(order_map)
         safe = _safe_name(subj or "未知学科")
         out = run_dir / f"{base}_{safe}.csv"
         if keep_cols:
@@ -49,7 +56,58 @@ def _save_subject_csvs(run_dir: Path, dataset_path: Path | None) -> None:
         sub_df.to_csv(out, index=False, encoding="utf-8")
 
 
-def render_run(run_dir: Path, output_path: Path | None = None) -> Path | list[Path]:
+def _classify_record(row: dict) -> str:
+    slots = row.get("slots") or []
+    if not slots:
+        return "clean"
+    total = len(slots)
+    noisy = sum(1 for s in slots if (s.get("nonsense_result") or "") == "乱涂乱画")
+    return "noisy" if total and noisy / total >= 0.5 else "clean"
+
+
+def _apply_sampling(rows: list[dict], cap: int | None) -> list[dict]:
+    if not cap:
+        return rows
+    grouped: dict[str, list[dict]] = {}
+    for r in rows:
+        subj = (r.get("subject_name") or "未知学科").strip() or "未知学科"
+        grouped.setdefault(subj, []).append(r)
+
+    sampled: list[dict] = []
+    for subj, items in grouped.items():
+        noisy = [r for r in items if _classify_record(r) == "noisy"]
+        clean = [r for r in items if _classify_record(r) == "clean"]
+        cap_total = min(cap, len(items))
+        if cap_total <= 0:
+            continue
+
+        # 首先针对缺口场景：若 clean 不足 70% 配额，则优先全保留 clean，再按 3:7 补 noisy
+        if clean and len(clean) < cap_total * 0.5:
+            target_clean = len(clean)
+            target_noisy = min(len(noisy), cap_total - target_clean)
+        elif noisy and len(noisy) < cap_total * 0.5:
+            target_noisy = len(noisy)
+            target_clean = min(len(clean), cap_total - target_noisy)
+        else:
+            target_noisy = min(len(noisy), int(round(cap_total * 0.5)))
+            target_clean = min(len(clean), cap_total - target_noisy)
+
+        # 若总量仍超过 cap_total，则按比例缩放
+        total = target_noisy + target_clean
+        if total > cap_total and total > 0:
+            scale = cap_total / total
+            target_noisy = min(len(noisy), max(0, int(round(target_noisy * scale))))
+            target_clean = min(len(clean), cap_total - target_noisy)
+
+        take_noisy = noisy[:target_noisy]
+        take_clean = clean[:target_clean]
+        subj_sample = take_noisy + take_clean
+        sampled.extend(subj_sample)
+        print(f"[sample] {subj}: noisy={len(take_noisy)}/{len(noisy)}, clean={len(take_clean)}/{len(clean)}, total={len(subj_sample)}/{len(items)}")
+    return sampled
+
+
+def render_run(run_dir: Path, output_path: Path | None = None, sample_cap: int | None = None, disable_nonsense_control: bool = False) -> Path | list[Path]:
     results_dir = run_dir / "results"
     if not results_dir.exists():
         raise FileNotFoundError(f"results directory missing under {run_dir}")
@@ -75,6 +133,7 @@ def render_run(run_dir: Path, output_path: Path | None = None) -> Path | list[Pa
             rows.append(json.load(handle))
     if not rows:
         raise RuntimeError("no result files to render")
+    rows = _apply_sampling(rows, sample_cap, disable_nonsense_control=disable_nonsense_control)
     grouped: dict[str, list[dict]] = {}
     for row in rows:
         key = (row.get("subject_name") or "未知学科").strip() or "未知学科"
@@ -113,6 +172,8 @@ def _build_html(rows: list[dict], subject: str) -> str:
                 reasoning_block = f"<div class='kv-row'><span>思考</span><div><details><summary>{reasoning_preview}</summary><div class='reasoning-full'>{html.escape(reasoning)}</div></details></div></div>"
             gold = slot.get("gold_label") or ""
             gold_block = f"<div class='kv-row'><span>人工标注</span><div>{_format_value(gold)}</div></div>" if gold else ""
+            nonsense = slot.get("nonsense_result") or ""
+            nonsense_block = f"<div class='kv-row'><span>乱涂乱画</span><div>{_format_value(nonsense)}</div></div>" if nonsense else ""
             slot_cards.append(
                 f"""
                 <div class='slot-card {_css_class(slot.get('result'))}'>
@@ -122,6 +183,7 @@ def _build_html(rows: list[dict], subject: str) -> str:
                     <div class='kv-row'><span>学生作答</span><div>{_format_value(slot.get('student_answer'))}</div></div>
                     <div class='kv-row'><span>参考答案</span><div>{_format_value(slot.get('standard_answer'))}</div></div>
                     <div class='kv-row'><span>模型输出</span><div>{_format_value(slot.get('raw_response'))}</div></div>
+                    {nonsense_block}
                     {gold_block}
                     {reasoning_block}
                     <div class='kv-row meta'><span>耗时</span><div>{slot.get('duration')}</div></div>
@@ -131,6 +193,7 @@ def _build_html(rows: list[dict], subject: str) -> str:
         question_html = row.get("question_text") or row.get("question_content") or ""
         question_html = re.sub(r"【作答区域(\\d+)】", r"<span class='blank-highlight'>【作答区域\\1】</span>", question_html)
         answer_html = row.get("analysis_text") or ""
+        answer_html = re.sub(r"【作答区域(\\d+)】", r"<span class='blank-highlight'>【作答区域\\1】</span>", answer_html)
         card = f"""
         <div class='question-card'>
             <div class='header'>
@@ -145,7 +208,7 @@ def _build_html(rows: list[dict], subject: str) -> str:
                 {''.join(slot_cards) if slot_cards else '<div class=\"kv-row\">无 slot 数据</div>'}
             </div>
             <div class='section'>题目解析</div>
-            <pre>{_escape(answer_html)}</pre>
+            <div class='rich'>{answer_html}</div>
         </div>
         """
         cards.append(card)
@@ -239,6 +302,8 @@ def _parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="渲染评测结果为 HTML")
     parser.add_argument("run_dir", help="包含 results/*.json 的 run 目录")
     parser.add_argument("--output", help="输出 HTML 路径，默认写到 run_dir/report.html")
+    parser.add_argument("--sample-nonsense-cap", type=int, default=40, help="每个学科抽样的最大记录数（按乱涂乱画占比分配，0 或空表示不抽样）")
+    parser.add_argument("--disable-nonsense-control", action="store_true", help="不按乱涂乱画比例控制抽样，只按 cap 截断")
     return parser.parse_args()
 
 
@@ -246,7 +311,7 @@ def main() -> None:
     args = _parse_args()
     run_dir = Path(args.run_dir)
     output = Path(args.output) if args.output else None
-    out_path = render_run(run_dir, output)
+    out_path = render_run(run_dir, output, args.sample_nonsense_cap or None, args.disable_nonsense_control)
     print(f"✓ 已生成 HTML: {out_path}")
 
 
