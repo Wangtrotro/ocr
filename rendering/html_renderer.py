@@ -49,10 +49,18 @@ def _save_subject_csvs(run_dir: Path, dataset_path: Path | None) -> None:
         unique_ids = sub_df["answer_record_id"].drop_duplicates().tolist()
         order_map = {arid: idx + 1 for idx, arid in enumerate(unique_ids)}
         sub_df["题目序号"] = sub_df["answer_record_id"].map(order_map)
+        # 保持与 HTML 渲染一致的顺序：先按题目序号，再按题内作答顺序
+        sub_df["__order__"] = sub_df["answer_record_id"].map(order_map)
+        sub_df = sub_df.sort_values(
+            by=["__order__", "sub_question_index", "space_index"],
+            kind="mergesort",
+        ).drop(columns="__order__")
         safe = _safe_name(subj or "未知学科")
         out = run_dir / f"{base}_{safe}.csv"
-        if keep_cols:
-            sub_df = sub_df[keep_cols]
+        # 重新计算保留列，确保新增的“题目序号”被写出
+        keep_cols_after = [c for c in needed if c in sub_df.columns]
+        if keep_cols_after:
+            sub_df = sub_df[keep_cols_after]
         sub_df.to_csv(out, index=False, encoding="utf-8")
 
 
@@ -65,7 +73,7 @@ def _classify_record(row: dict) -> str:
     return "noisy" if total and noisy / total >= 0.5 else "clean"
 
 
-def _apply_sampling(rows: list[dict], cap: int | None) -> list[dict]:
+def _apply_sampling(rows: list[dict], cap: int | None, *, disable_nonsense_control: bool = False) -> list[dict]:
     if not cap:
         return rows
     grouped: dict[str, list[dict]] = {}
