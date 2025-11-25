@@ -1,0 +1,35 @@
+# 抽样 CSV（按学科均衡）
+# src 必填：源 CSV 路径；dst 必填：输出 CSV 路径；per-subject 必填：每学科抽取数量；seed 选填：随机种子
+uv run python -m scripts.sample_answer_records \
+  --src data/sub_questions/many_space_question_answer_record_ocr_1113_1119_v4.csv \
+  --dst data/sub_questions/sample_for_eval.csv \
+  --per-subject 200 \
+  --seed 42
+
+# 过滤作答完整的记录（可忽略填充或截断）
+# src 必填：源 CSV；dst 必填：输出 CSV；question-storage 选填：题目 JSON 存储目录；ignore-slot-fill 选填：忽略空内容但校验条数；max-per-subject 选填：每学科最多保留条数
+uv run python -m scripts.filter_answer_records \
+  --src data/sub_questions/sample_for_eval.csv \
+  --dst data/sub_questions/sample_for_eval_filtered.csv \
+  --question-storage data/json_data \
+  --max-per-subject 40
+
+# 运行评测（示例：开启 thinking，题干/答案/解析图文混排）
+# dataset 必填：CSV 路径；question-storage 选填：题目 JSON 目录；output-dir 选填：输出目录；concurrency 选填：并发数；model-name 选填：模型名；enable-doubao-thinking 选填：豆包思考；as-image 选填：图文混排的字段列表
+uv run python -m experiments.runner \
+  --dataset data/sub_questions/sample_for_eval_filtered.csv \
+  --question-storage data/json_data \
+  --output-dir runs \
+  --concurrency 4 \
+  --model-name doubao-seed-1-6-251015 \
+  --as-image answer,analysis
+
+# 渲染 HTML 报告
+# run_dir 必填：包含 results/*.json 的目录；output 选填：输出 HTML 路径
+uv run python -m rendering.html_renderer \
+  runs/20251125-150023
+
+# 计算评测指标
+# run_dir 必填：包含 results/*.json 的目录；output 选填：输出路径，默认写到 run_dir/metrics.json
+uv run python -m metric.compute_metrics \
+  --run_dir runs/20251125-150023

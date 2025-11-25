@@ -1,0 +1,15 @@
+[project]
+name = "subjective-eval-new"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "requests>=2.31.0",
+    "openai>=1.0.0",
+    "pandas>=2.1.0",
+    "pyyaml>=6.0",
+    "ipython>=9.7.0",
+    "pillow>=12.0.0",
+    "google-genai>=1.52.0",
+]
