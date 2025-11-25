@@ -18,16 +18,19 @@ def _safe_name(text: str) -> str:
     return re.sub(r"[^a-zA-Z0-9\u4e00-\u9fa5]+", "-", text).strip("-") or "unknown"
 
 
-def _save_subject_csvs(run_dir: Path, dataset_path: Path | None) -> None:
+def _save_subject_csvs(run_dir: Path, dataset_path: Path | None, *, order_hint: dict[str, list[str]] | None = None) -> None:
     if pd is None:
         return
     if not dataset_path or not dataset_path.exists():
+        print(f"[csv] dataset missing: {dataset_path}")
         return
     try:
         df = pd.read_csv(dataset_path)
     except Exception:
+        print(f"[csv] failed to read dataset: {dataset_path}")
         return
     if "subject_name" not in df.columns:
+        print(f"[csv] dataset lacks subject_name: {dataset_path}")
         return
     needed = [
         "answer_record_id",
@@ -41,20 +44,28 @@ def _save_subject_csvs(run_dir: Path, dataset_path: Path | None) -> None:
         "nonsense_result",
         "题目序号",
     ]
-    keep_cols = [c for c in needed if c in df.columns]
     base = dataset_path.stem
+    print(f"[csv] start split: {dataset_path}, subjects={df['subject_name'].unique().tolist()}")
     for subj, sub_df in df.groupby("subject_name"):
         sub_df = sub_df.copy()
-        # 题目序号：按 answer_record_id 去重排序后编号
-        unique_ids = sub_df["answer_record_id"].drop_duplicates().tolist()
-        order_map = {arid: idx + 1 for idx, arid in enumerate(unique_ids)}
+        sub_df["answer_record_id"] = sub_df["answer_record_id"].astype(str)
+        hint_ids = (order_hint or {}).get(subj) or []
+        hint_ids = [str(x) for x in hint_ids]
+        # 若提供 HTML 顺序，则按该顺序过滤并编号；否则沿用原 CSV 出现顺序
+        if hint_ids:
+            ordered_ids = [arid for arid in hint_ids if arid in sub_df["answer_record_id"].values]
+            sub_df = sub_df[sub_df["answer_record_id"].isin(ordered_ids)].copy()
+            print(f"[csv] {subj} apply hint: {len(ordered_ids)} ids, filtered rows={len(sub_df)}")
+        else:
+            ordered_ids = sub_df["answer_record_id"].drop_duplicates().tolist()
+            print(f"[csv] {subj} no hint, unique ids={len(ordered_ids)}, rows={len(sub_df)}")
+
+        order_map = {arid: idx + 1 for idx, arid in enumerate(ordered_ids)}
         sub_df["题目序号"] = sub_df["answer_record_id"].map(order_map)
-        # 保持与 HTML 渲染一致的顺序：先按题目序号，再按题内作答顺序
-        sub_df["__order__"] = sub_df["answer_record_id"].map(order_map)
         sub_df = sub_df.sort_values(
-            by=["__order__", "sub_question_index", "space_index"],
+            by=["题目序号", "sub_question_index", "space_index"],
             kind="mergesort",
-        ).drop(columns="__order__")
+        )
         safe = _safe_name(subj or "未知学科")
         out = run_dir / f"{base}_{safe}.csv"
         # 重新计算保留列，确保新增的“题目序号”被写出
@@ -62,6 +73,7 @@ def _save_subject_csvs(run_dir: Path, dataset_path: Path | None) -> None:
         if keep_cols_after:
             sub_df = sub_df[keep_cols_after]
         sub_df.to_csv(out, index=False, encoding="utf-8")
+        print(f"[csv] wrote {out}, rows={len(sub_df)}, cols={list(sub_df.columns)}")
 
 
 def _classify_record(row: dict) -> str:
@@ -73,8 +85,8 @@ def _classify_record(row: dict) -> str:
     return "noisy" if total and noisy / total >= 0.5 else "clean"
 
 
-def _apply_sampling(rows: list[dict], cap: int | None, *, disable_nonsense_control: bool = False) -> list[dict]:
-    if not cap:
+def _apply_sampling(rows: list[dict], cap: int | None, *, disable_sample: bool = False, disable_nonsense_control: bool = False) -> list[dict]:
+    if disable_sample or not cap:
         return rows
     grouped: dict[str, list[dict]] = {}
     for r in rows:
@@ -89,23 +101,14 @@ def _apply_sampling(rows: list[dict], cap: int | None, *, disable_nonsense_contr
         if cap_total <= 0:
             continue
 
-        # 首先针对缺口场景：若 clean 不足 70% 配额，则优先全保留 clean，再按 3:7 补 noisy
-        if clean and len(clean) < cap_total * 0.5:
-            target_clean = len(clean)
-            target_noisy = min(len(noisy), cap_total - target_clean)
-        elif noisy and len(noisy) < cap_total * 0.5:
-            target_noisy = len(noisy)
-            target_clean = min(len(clean), cap_total - target_noisy)
-        else:
-            target_noisy = min(len(noisy), int(round(cap_total * 0.5)))
-            target_clean = min(len(clean), cap_total - target_noisy)
-
-        # 若总量仍超过 cap_total，则按比例缩放
-        total = target_noisy + target_clean
-        if total > cap_total and total > 0:
-            scale = cap_total / total
-            target_noisy = min(len(noisy), max(0, int(round(target_noisy * scale))))
-            target_clean = min(len(clean), cap_total - target_noisy)
+        # 优先保证 clean 目标 70%、noisy 30%，若 clean 不足则用 noisy 补足配额
+        target_clean = min(len(clean), int(round(cap_total * 0.7)))
+        target_noisy = min(len(noisy), cap_total - target_clean)
+        # 若 clean 仍不足以填满 cap_total，则继续用剩余 noisy 补足
+        remaining = cap_total - (target_clean + target_noisy)
+        if remaining > 0 and len(noisy) > target_noisy:
+            extra = min(len(noisy) - target_noisy, remaining)
+            target_noisy += extra
 
         take_noisy = noisy[:target_noisy]
         take_clean = clean[:target_clean]
@@ -115,12 +118,24 @@ def _apply_sampling(rows: list[dict], cap: int | None, *, disable_nonsense_contr
     return sampled
 
 
-def render_run(run_dir: Path, output_path: Path | None = None, sample_cap: int | None = None, disable_nonsense_control: bool = False) -> Path | list[Path]:
+def render_run(run_dir: Path, output_path: Path | None = None, sample_cap: int | None = None, disable_nonsense_control: bool = False, disable_sample: bool = False) -> Path | list[Path]:
     results_dir = run_dir / "results"
     if not results_dir.exists():
         raise FileNotFoundError(f"results directory missing under {run_dir}")
 
-    # 尝试按学科拆分原始 CSV
+    rows = []
+    for path in sorted(results_dir.glob("*.json")):
+        with path.open("r", encoding="utf-8") as handle:
+            rows.append(json.load(handle))
+    if not rows:
+        raise RuntimeError("no result files to render")
+    rows = _apply_sampling(rows, sample_cap, disable_sample=disable_sample, disable_nonsense_control=disable_nonsense_control)
+    grouped: dict[str, list[dict]] = {}
+    for row in rows:
+        key = (row.get("subject_name") or "未知学科").strip() or "未知学科"
+        grouped.setdefault(key, []).append(row)
+
+    # 按 HTML 使用的顺序拆分原始 CSV（若可用）
     config_path = run_dir / "config.json"
     dataset_path: Path | None = None
     if config_path.exists():
@@ -133,19 +148,12 @@ def render_run(run_dir: Path, output_path: Path | None = None, sample_cap: int |
                     dataset_path = run_dir.parents[1] / dataset_path
         except Exception:
             dataset_path = None
-    _save_subject_csvs(run_dir, dataset_path)
 
-    rows = []
-    for path in sorted(results_dir.glob("*.json")):
-        with path.open("r", encoding="utf-8") as handle:
-            rows.append(json.load(handle))
-    if not rows:
-        raise RuntimeError("no result files to render")
-    rows = _apply_sampling(rows, sample_cap, disable_nonsense_control=disable_nonsense_control)
-    grouped: dict[str, list[dict]] = {}
-    for row in rows:
-        key = (row.get("subject_name") or "未知学科").strip() or "未知学科"
-        grouped.setdefault(key, []).append(row)
+    order_hint = {
+        subj: [r.get("answer_record_id") for r in sub_rows if r.get("answer_record_id")]
+        for subj, sub_rows in grouped.items()
+    }
+    _save_subject_csvs(run_dir, dataset_path, order_hint=order_hint)
 
     outputs: list[Path] = []
     # 若提供 output_path 且仅单学科，则直接写该路径；否则按学科分文件。
@@ -247,7 +255,10 @@ def _build_html(rows: list[dict], subject: str) -> str:
     .kv-row meta { color:#999; font-size:12px; }
     .kv-row div { flex:1; }
     a { color:#1976d2; }
-    img { max-width:33%; height:auto; }
+    img { max-width:33%; height:auto; cursor: zoom-in; background:#fff; padding:4px; border-radius:4px; box-sizing:border-box; }
+    .preview-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.7); display:none; align-items:center; justify-content:center; z-index:9999; }
+    .preview-overlay.active { display:flex; }
+    .preview-overlay img { max-width:90vw; max-height:90vh; border-radius:6px; box-shadow:0 6px 24px rgba(0,0,0,0.5); cursor: zoom-out; background:#fff; padding:8px; box-sizing:border-box; }
     details summary { cursor:pointer; color:#1976d2; }
     .reasoning-full { white-space:pre-wrap; padding-top:4px; color:#333; font-size:13px; }
     .blank-highlight { color:#d32f2f; font-weight:600; }
@@ -276,6 +287,25 @@ def _build_html(rows: list[dict], subject: str) -> str:
             <h1>{subject}AI批改结果</h1>
             {''.join(cards)}
         </div>
+        <div id='img-preview' class='preview-overlay'>
+            <img src='' alt='preview'>
+        </div>
+        <script>
+        document.addEventListener('DOMContentLoaded', function() {{
+            const overlay = document.getElementById('img-preview');
+            if (!overlay) return;
+            const overlayImg = overlay.querySelector('img');
+            const close = () => overlay.classList.remove('active');
+            overlay.addEventListener('click', close);
+            document.querySelectorAll('img').forEach(img => {{
+                img.addEventListener('click', ev => {{
+                    ev.preventDefault();
+                    overlayImg.src = img.src;
+                    overlay.classList.add('active');
+                }});
+            }});
+        }});
+        </script>
     </body>
     </html>
     """
@@ -298,7 +328,7 @@ def _format_value(value) -> str:
     # 简单识别 URL
     if text.startswith("http"):
         if any(text.lower().endswith(ext) for ext in (".png", ".jpg", ".jpeg", ".webp", ".gif")):
-            return f"<a href='{text}' target='_blank'><img src='{text}' /></a>"
+            return f"<img src='{text}' class='previewable' />"
         return f"<a href='{text}' target='_blank'>{html.escape(text)}</a>"
     # 允许 MathJax 渲染
     if "$" in text or "\\(" in text or "\\[" in text:
@@ -312,6 +342,7 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--output", help="输出 HTML 路径，默认写到 run_dir/report.html")
     parser.add_argument("--sample-nonsense-cap", type=int, default=40, help="每个学科抽样的最大记录数（按乱涂乱画占比分配，0 或空表示不抽样）")
     parser.add_argument("--disable-nonsense-control", action="store_true", help="不按乱涂乱画比例控制抽样，只按 cap 截断")
+    parser.add_argument("--disable-sample", action="store_true", help="关闭抽样，保留全部记录")
     return parser.parse_args()
 
 
@@ -319,7 +350,13 @@ def main() -> None:
     args = _parse_args()
     run_dir = Path(args.run_dir)
     output = Path(args.output) if args.output else None
-    out_path = render_run(run_dir, output, args.sample_nonsense_cap or None, args.disable_nonsense_control)
+    out_path = render_run(
+        run_dir,
+        output,
+        args.sample_nonsense_cap or None,
+        args.disable_nonsense_control,
+        args.disable_sample,
+    )
     print(f"✓ 已生成 HTML: {out_path}")
 
 

@@ -26,7 +26,7 @@ uv run python -m experiments.runner \
   --as-image answer,analysis
 
 # 渲染 HTML 报告（按学科拆分，可选抽样）
-# run_dir 必填；output 选填；sample-nonsense-cap 选填：每学科最大样本数（按乱涂乱画占比分配，0 表示不过滤）；disable-nonsense-control 选填：关闭乱涂乱画比例控制
+# run_dir 必填；output 选填；sample-nonsense-cap 选填：每学科最大样本数（按乱涂乱画占比分配，0 表示不过滤）；disable-nonsense-control 选填：关闭乱涂乱画比例控制；disable-sample 选填：完全关闭抽样
 uv run python -m rendering.html_renderer \
   runs/20251125-195513 \
   --sample-nonsense-cap 40
