@@ -6,10 +6,23 @@ import argparse
 import pandas as pd
 
 
-def sample_records(src: Path, dst: Path, per_subject: int, random_state: int = 42) -> None:
+def sample_records(
+    src: Path,
+    dst: Path,
+    per_subject: int,
+    random_state: int = 42,
+    filter_single_space_question: bool = False,
+) -> None:
     df = pd.read_csv(src)
     if "answer_record_id" not in df.columns or "subject_name" not in df.columns:
         raise ValueError("CSV 缺少 answer_record_id 或 subject_name 列")
+
+    if filter_single_space_question:
+        counts = df["answer_record_id"].astype(str).value_counts()
+        keep_ids = counts[counts > 1].index
+        before = len(df)
+        df = df[df["answer_record_id"].astype(str).isin(keep_ids)]
+        print(f"过滤单行记录: {before} -> {len(df)}")
 
     keep_ids = []
     for subject, g in df.groupby("subject_name"):
@@ -33,9 +46,20 @@ def main() -> None:
     parser.add_argument("--dst", required=True, help="输出 CSV 路径")
     parser.add_argument("--per-subject", type=int, default=40, help="每个学科抽取的 answer_record_id 数量")
     parser.add_argument("--seed", type=int, default=42, help="随机种子")
+    parser.add_argument(
+        "--filter-single-space-question",
+        action="store_true",
+        help="过滤掉仅有 1 行作答（仅 1 个空）的 answer_record_id",
+    )
     args = parser.parse_args()
 
-    sample_records(Path(args.src), Path(args.dst), args.per_subject, args.seed)
+    sample_records(
+        Path(args.src),
+        Path(args.dst),
+        args.per_subject,
+        args.seed,
+        args.filter_single_space_question,
+    )
 
 
 if __name__ == "__main__":

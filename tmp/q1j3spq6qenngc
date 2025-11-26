@@ -1,0 +1,45 @@
+{
+  "question_id": "q1j3spq6qenngc",
+  "question_text": "<br>1. <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">It’s high time that we【作答区域0】 (take) immediate measures to protect the oceans from being polluted.（所给词的适当形式填空）</p>",
+  "analysis_text": "<p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">考查虚拟语气。句意：该是我们立即采取措施保护海洋免受污染的时候了。It’s high time that...为固定句型，意为“该是做……的时候了”，从句使用虚拟语气，谓语动词使用一般过去时或者 should do。</p><p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">故填 took/should take。</p>",
+  "prompts": [
+    {
+      "slot_index": 0,
+      "message": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "请作为一名中学主观题批改老师，依据题目信息与学生的图片作答判断其正确性。\n\n注意事项：\n1. 场景是日常作业，作答过程允许有一定跳过，主要检查结果和关键步骤的正确性\n2. 数理化运算公式中如果学生答案和标准答案公式等价，也判断为正确\n3. 填空题答案中的'/'往往代表多个答案，只需满足一个即可"
+            },
+            {
+              "type": "text",
+              "text": "【题目】: <br>1. <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">It’s high time that we【作答区域0】 (take) immediate measures to protect the oceans from being polluted.（所给词的适当形式填空）</p>"
+            },
+            {
+              "type": "text",
+              "text": "【整体解析】: <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">考查虚拟语气。句意：该是我们立即采取措施保护海洋免受污染的时候了。It’s high time that...为固定句型，意为“该是做……的时候了”，从句使用虚拟语气，谓语动词使用一般过去时或者 should do。</p><p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">故填 took/should take。</p>"
+            },
+            {
+              "type": "text",
+              "text": "【作答区域0】对应的【标准答案】: took"
+            },
+            {
+              "type": "text",
+              "text": "【作答区域0】对应的【学生作答】: "
+            },
+            {
+              "type": "text",
+              "text": "【在此替换为学生作答, 如果是图，type为image_url或者 image，如果是text则是text】"
+            },
+            {
+              "type": "text",
+              "text": "【任务】\n判别【作答区域0】对应的【学生作答】是否正确/部分正确/错误，其中：\n1. 正确：\n    学生的作答结果与标准答案一致，多问时不缺项，过程没有明显错误，允许跳步\n2. 部分正确：\n    学生的作答与标准答案部分一致，但存在一定错误或漏掉小问\n3. 错误：\n    学生的作答与标准答案完全不一致\n\n仅输出\"正确\"、\"部分正确\"、\"错误\"三选一。不要输出其他内容\n"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

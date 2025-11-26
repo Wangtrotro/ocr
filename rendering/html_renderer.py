@@ -7,6 +7,7 @@ import html
 from pathlib import Path
 import argparse
 import re
+import random
 try:
     import pandas as pd  # type: ignore
 except Exception:  # pragma: no cover - optional
@@ -118,7 +119,24 @@ def _apply_sampling(rows: list[dict], cap: int | None, *, disable_sample: bool =
     return sampled
 
 
-def render_run(run_dir: Path, output_path: Path | None = None, sample_cap: int | None = None, disable_nonsense_control: bool = False, disable_sample: bool = False) -> Path | list[Path]:
+def _shuffle_by_answer_record(rows: list[dict], seed: int | None = None) -> list[dict]:
+    """按 answer_record_id 打乱顺序，保证 HTML 与 CSV 使用同一顺序。"""
+    rng = random.Random(seed)
+    shuffled = list(rows)
+    rng.shuffle(shuffled)
+    return shuffled
+
+
+def render_run(
+    run_dir: Path,
+    output_path: Path | None = None,
+    sample_cap: int | None = None,
+    disable_nonsense_control: bool = False,
+    disable_sample: bool = False,
+    *,
+    shuffle_answer_records: bool = False,
+    shuffle_seed: int | None = None,
+) -> Path | list[Path]:
     results_dir = run_dir / "results"
     if not results_dir.exists():
         raise FileNotFoundError(f"results directory missing under {run_dir}")
@@ -130,6 +148,9 @@ def render_run(run_dir: Path, output_path: Path | None = None, sample_cap: int |
     if not rows:
         raise RuntimeError("no result files to render")
     rows = _apply_sampling(rows, sample_cap, disable_sample=disable_sample, disable_nonsense_control=disable_nonsense_control)
+    if shuffle_answer_records:
+        # 打乱 answer_record_id 顺序，同时对 HTML 与 CSV 使用同一顺序，便于对齐查看
+        rows = _shuffle_by_answer_record(rows, shuffle_seed)
     grouped: dict[str, list[dict]] = {}
     for row in rows:
         key = (row.get("subject_name") or "未知学科").strip() or "未知学科"
@@ -343,6 +364,8 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--sample-nonsense-cap", type=int, default=40, help="每个学科抽样的最大记录数（按乱涂乱画占比分配，0 或空表示不抽样）")
     parser.add_argument("--disable-nonsense-control", action="store_true", help="不按乱涂乱画比例控制抽样，只按 cap 截断")
     parser.add_argument("--disable-sample", action="store_true", help="关闭抽样，保留全部记录")
+    parser.add_argument("--shuffle-answer-records", action="store_true", help="按 answer_record_id 打乱顺序（HTML 与 CSV 对齐使用）")
+    parser.add_argument("--shuffle-seed", type=int, default=42, help="打乱顺序的随机种子")
     return parser.parse_args()
 
 
@@ -356,6 +379,8 @@ def main() -> None:
         args.sample_nonsense_cap or None,
         args.disable_nonsense_control,
         args.disable_sample,
+        shuffle_answer_records=args.shuffle_answer_records,
+        shuffle_seed=args.shuffle_seed,
     )
     print(f"✓ 已生成 HTML: {out_path}")
 

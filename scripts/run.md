@@ -2,12 +2,13 @@
 uv run python -m scripts.print_questions
 
 # 按学科抽样 answer_record_id 并导出子集 CSV
-# --src 必填：源 CSV；--dst 必填：输出 CSV；--per-subject 选填：每学科抽取数量，默认 40；--seed 选填：随机种子
+# --src 必填：源 CSV；--dst 必填：输出 CSV；--per-subject 选填：每学科抽取数量，默认 40；--seed 选填：随机种子；--filter-single-space-question 选填：过滤仅 1 行（单空）记录
 uv run python -m scripts.sample_answer_records \
   --src data/sub_questions/many_space_question_answer_record_ocr_1113_1119_v4.csv \
   --dst data/sub_questions/sample_for_eval.csv \
   --per-subject 150 \
-  --seed 42
+  --seed 42 \
+  --filter-single-space-question
 
 # 筛选作答完整的 answer_record_id（预取题目后过滤，并可按学科截断）
 # --src 必填：源 CSV；--dst 必填：输出 CSV；--question-storage 选填：题目 JSON 存储目录

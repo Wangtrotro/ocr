@@ -1,0 +1,301 @@
+{
+  "question_id": "q1j13epccvb3a4",
+  "question_text": "<p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">图甲是某同学做洋葱根尖细胞的有丝分裂实验时观察到的图像，图乙表示洋葱细胞的细胞周期中某物质的数量变化曲线，其中\\(1-5\\)为细胞序号。据图回答：</p><p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\"><img src=\"https://static.xiaoluxue.cn/question/content-attach/2f7784e6-f8f3-4ac7-a244-ae2a9fc8a719.png\"></p>\n<br>1. <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">图甲视野中的细胞取自洋葱根尖的【作答区域0】区，实验中常用盐酸酒精混合液处理根尖，目的是【作答区域1】。</p>\n<br>2. <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">植物细胞有丝分裂过程的顺序依次是【作答区域2】（用图甲中的序号和箭头表示）。</p>\n<br>3. <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">图乙表示细胞中【作答区域3】（填“染色体”或“核$\\mathrm{DNA}$”）的数量变化，图中\\(\\ce{f}\\)~\\(\\ce{g}\\)段细胞内发生的主要变化是【作答区域4】。</p>\n<br>4. <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">在下图画出一个细胞周期中“染色体数与核$\\mathrm{DNA}$数之比”的变化规律曲线。</p><p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\"><img src=\"https://static.xiaoluxue.cn/algo/question_parse/pdf_parse/image/qb8cfdd62_705877321_1_20250719_193404.png\" alt=\"index=1\" width=\"307.3333333333333\" height=\"249.33333333333334\"></p>【作答区域5】",
+  "analysis_text": "<p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">有丝分裂各时期的特征：有丝分裂间期：完成$\\mathrm{DNA}$复制和有关蛋白质的合成，细胞适度生长，核$\\mathrm{DNA}$数目加倍，染色体数目不变。有丝分裂前期，染色体散乱分布；有丝分裂中期，着丝粒排列在赤道板上；有丝分裂后期，着丝粒分裂，两条子染色体移向细胞两极；有丝分裂末期，细胞分裂为两个子细胞，子细胞染色体数目与体细胞染色体数目相同。<br>图甲中\\(1\\)是有丝分裂前期（染色体散乱分布），\\(2\\)是有丝分裂前的间期，\\(3\\)是中期（着丝粒整齐排列在赤道板上），\\(4\\)是后期（着丝粒分裂，姐妹染色单体分开），\\(5\\)是末期。图乙\\(\\ce{ad}\\)段是分裂间期，\\(\\ce{de}\\)、\\(\\ce{ef}\\)、\\(\\ce{fg}\\)、\\(\\ce{gh}\\)分别是分裂前期、中期、后期、末期。<br>（1）图甲视野中的细胞处于不同的分裂时期，说明为分生区的细胞，即图示的材料取自洋葱根尖的分生区，实验中常用盐酸酒精混合液处理根尖，以达到解离的目的，通过解离可使组织中的细胞相互分离。<br>（2）图甲中\\(1\\)是有丝分裂前期（染色体散乱分布），\\(2\\)是有丝分裂前的间期，\\(3\\)是中期（着丝粒整齐排列在赤道板上），\\(4\\)是后期（着丝粒分裂，姐妹染色单体分开），\\(5\\)是末期。完整的细胞分裂过程包括间期，但植物细胞有丝分裂过程仅包括分裂前期、中期、后期和末期，结合分析可知，相应的顺序依次是\\(1→3→4→5\\)。<br>（3）图乙中曲线有物质数量逐渐增加的过程，因而表示细胞中核$\\mathrm{DNA}$的数量变化。\\(\\ce{ad}\\)段是分裂间期，\\(\\ce{de}\\)、\\(\\ce{ef}\\)、\\(\\ce{fg}\\)、\\(\\ce{gh}\\)分别是分裂前期、中期、后期、末期。图中\\(\\ce{f}\\)~\\(\\ce{g}\\)段表示有丝分裂后期，其中发生的主要变化是着丝粒分裂，染色体数目加倍，加倍后的染色体在纺锤丝牵引下平均分配移向细胞的两极。<br>（4）有丝分裂$\\mathrm{G_2}$、前期、中期阶段染色体数与核$\\mathrm{DNA}$数之比等于$\\dfrac{1}{2}$；后期姐妹染色单体分开，则之后染色体数与核$\\mathrm{DNA}$数之比等于\\(1\\)。故图如下所示。</p><p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\"><img src=\"https://static.xiaoluxue.cn/algo/question_parse/pdf_parse/image/qb8cfdd62_705877321_3_20250719_193405.png\" alt=\"index=3\" width=\"307.3333333333333\" height=\"249.33333333333334\"></p>",
+  "prompts": [
+    {
+      "slot_index": 0,
+      "message": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "请作为一名中学主观题批改老师，依据题目信息与学生的图片作答判断其正确性。\n\n注意事项：\n1. 场景是日常作业，作答过程允许有一定跳过，主要检查结果和关键步骤的正确性\n2. 数理化运算公式中如果学生答案和标准答案公式等价，也判断为正确\n3. 填空题答案中的'/'往往代表多个答案，只需满足一个即可"
+            },
+            {
+              "type": "text",
+              "text": "【题目】: <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">图甲是某同学做洋葱根尖细胞的有丝分裂实验时观察到的图像，图乙表示洋葱细胞的细胞周期中某物质的数量变化曲线，其中\\(1-5\\)为细胞序号。据图回答：</p><p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\"><img src=\"https://static.xiaoluxue.cn/question/content-attach/2f7784e6-f8f3-4ac7-a244-ae2a9fc8a719.png\"></p>\n<br>1. <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">图甲视野中的细胞取自洋葱根尖的【作答区域0】区，实验中常用盐酸酒精混合液处理根尖，目的是【作答区域1】。</p>\n<br>2. <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">植物细胞有丝分裂过程的顺序依次是【作答区域2】（用图甲中的序号和箭头表示）。</p>\n<br>3. <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">图乙表示细胞中【作答区域3】（填“染色体”或“核$\\mathrm{DNA}$”）的数量变化，图中\\(\\ce{f}\\)~\\(\\ce{g}\\)段细胞内发生的主要变化是【作答区域4】。</p>\n<br>4. <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">在下图画出一个细胞周期中“染色体数与核$\\mathrm{DNA}$数之比”的变化规律曲线。</p><p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\"><img src=\"https://static.xiaoluxue.cn/algo/question_parse/pdf_parse/image/qb8cfdd62_705877321_1_20250719_193404.png\" alt=\"index=1\" width=\"307.3333333333333\" height=\"249.33333333333334\"></p>【作答区域5】"
+            },
+            {
+              "type": "text",
+              "text": "【整体解析】: <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">有丝分裂各时期的特征：有丝分裂间期：完成$\\mathrm{DNA}$复制和有关蛋白质的合成，细胞适度生长，核$\\mathrm{DNA}$数目加倍，染色体数目不变。有丝分裂前期，染色体散乱分布；有丝分裂中期，着丝粒排列在赤道板上；有丝分裂后期，着丝粒分裂，两条子染色体移向细胞两极；有丝分裂末期，细胞分裂为两个子细胞，子细胞染色体数目与体细胞染色体数目相同。<br>图甲中\\(1\\)是有丝分裂前期（染色体散乱分布），\\(2\\)是有丝分裂前的间期，\\(3\\)是中期（着丝粒整齐排列在赤道板上），\\(4\\)是后期（着丝粒分裂，姐妹染色单体分开），\\(5\\)是末期。图乙\\(\\ce{ad}\\)段是分裂间期，\\(\\ce{de}\\)、\\(\\ce{ef}\\)、\\(\\ce{fg}\\)、\\(\\ce{gh}\\)分别是分裂前期、中期、后期、末期。<br>（1）图甲视野中的细胞处于不同的分裂时期，说明为分生区的细胞，即图示的材料取自洋葱根尖的分生区，实验中常用盐酸酒精混合液处理根尖，以达到解离的目的，通过解离可使组织中的细胞相互分离。<br>（2）图甲中\\(1\\)是有丝分裂前期（染色体散乱分布），\\(2\\)是有丝分裂前的间期，\\(3\\)是中期（着丝粒整齐排列在赤道板上），\\(4\\)是后期（着丝粒分裂，姐妹染色单体分开），\\(5\\)是末期。完整的细胞分裂过程包括间期，但植物细胞有丝分裂过程仅包括分裂前期、中期、后期和末期，结合分析可知，相应的顺序依次是\\(1→3→4→5\\)。<br>（3）图乙中曲线有物质数量逐渐增加的过程，因而表示细胞中核$\\mathrm{DNA}$的数量变化。\\(\\ce{ad}\\)段是分裂间期，\\(\\ce{de}\\)、\\(\\ce{ef}\\)、\\(\\ce{fg}\\)、\\(\\ce{gh}\\)分别是分裂前期、中期、后期、末期。图中\\(\\ce{f}\\)~\\(\\ce{g}\\)段表示有丝分裂后期，其中发生的主要变化是着丝粒分裂，染色体数目加倍，加倍后的染色体在纺锤丝牵引下平均分配移向细胞的两极。<br>（4）有丝分裂$\\mathrm{G_2}$、前期、中期阶段染色体数与核$\\mathrm{DNA}$数之比等于$\\dfrac{1}{2}$；后期姐妹染色单体分开，则之后染色体数与核$\\mathrm{DNA}$数之比等于\\(1\\)。故图如下所示。</p><p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "https://static.xiaoluxue.cn/algo/question_parse/pdf_parse/image/qb8cfdd62_705877321_3_20250719_193405.png"
+              }
+            },
+            {
+              "type": "text",
+              "text": "</p>"
+            },
+            {
+              "type": "text",
+              "text": "【作答区域0】对应的【标准答案】: 分生"
+            },
+            {
+              "type": "text",
+              "text": "【作答区域0】对应的【学生作答】: "
+            },
+            {
+              "type": "text",
+              "text": "【在此替换为学生作答, 如果是图，type为image_url或者 image，如果是text则是text】"
+            },
+            {
+              "type": "text",
+              "text": "【任务】\n判别【作答区域0】对应的【学生作答】是否正确/部分正确/错误，其中：\n1. 正确：\n    学生的作答结果与标准答案一致，多问时不缺项，过程没有明显错误，允许跳步\n2. 部分正确：\n    学生的作答与标准答案部分一致，但存在一定错误或漏掉小问\n3. 错误：\n    学生的作答与标准答案完全不一致\n\n仅输出\"正确\"、\"部分正确\"、\"错误\"三选一。不要输出其他内容\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot_index": 1,
+      "message": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "请作为一名中学主观题批改老师，依据题目信息与学生的图片作答判断其正确性。\n\n注意事项：\n1. 场景是日常作业，作答过程允许有一定跳过，主要检查结果和关键步骤的正确性\n2. 数理化运算公式中如果学生答案和标准答案公式等价，也判断为正确\n3. 填空题答案中的'/'往往代表多个答案，只需满足一个即可"
+            },
+            {
+              "type": "text",
+              "text": "【题目】: <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">图甲是某同学做洋葱根尖细胞的有丝分裂实验时观察到的图像，图乙表示洋葱细胞的细胞周期中某物质的数量变化曲线，其中\\(1-5\\)为细胞序号。据图回答：</p><p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\"><img src=\"https://static.xiaoluxue.cn/question/content-attach/2f7784e6-f8f3-4ac7-a244-ae2a9fc8a719.png\"></p>\n<br>1. <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">图甲视野中的细胞取自洋葱根尖的【作答区域0】区，实验中常用盐酸酒精混合液处理根尖，目的是【作答区域1】。</p>\n<br>2. <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">植物细胞有丝分裂过程的顺序依次是【作答区域2】（用图甲中的序号和箭头表示）。</p>\n<br>3. <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">图乙表示细胞中【作答区域3】（填“染色体”或“核$\\mathrm{DNA}$”）的数量变化，图中\\(\\ce{f}\\)~\\(\\ce{g}\\)段细胞内发生的主要变化是【作答区域4】。</p>\n<br>4. <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">在下图画出一个细胞周期中“染色体数与核$\\mathrm{DNA}$数之比”的变化规律曲线。</p><p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\"><img src=\"https://static.xiaoluxue.cn/algo/question_parse/pdf_parse/image/qb8cfdd62_705877321_1_20250719_193404.png\" alt=\"index=1\" width=\"307.3333333333333\" height=\"249.33333333333334\"></p>【作答区域5】"
+            },
+            {
+              "type": "text",
+              "text": "【整体解析】: <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">有丝分裂各时期的特征：有丝分裂间期：完成$\\mathrm{DNA}$复制和有关蛋白质的合成，细胞适度生长，核$\\mathrm{DNA}$数目加倍，染色体数目不变。有丝分裂前期，染色体散乱分布；有丝分裂中期，着丝粒排列在赤道板上；有丝分裂后期，着丝粒分裂，两条子染色体移向细胞两极；有丝分裂末期，细胞分裂为两个子细胞，子细胞染色体数目与体细胞染色体数目相同。<br>图甲中\\(1\\)是有丝分裂前期（染色体散乱分布），\\(2\\)是有丝分裂前的间期，\\(3\\)是中期（着丝粒整齐排列在赤道板上），\\(4\\)是后期（着丝粒分裂，姐妹染色单体分开），\\(5\\)是末期。图乙\\(\\ce{ad}\\)段是分裂间期，\\(\\ce{de}\\)、\\(\\ce{ef}\\)、\\(\\ce{fg}\\)、\\(\\ce{gh}\\)分别是分裂前期、中期、后期、末期。<br>（1）图甲视野中的细胞处于不同的分裂时期，说明为分生区的细胞，即图示的材料取自洋葱根尖的分生区，实验中常用盐酸酒精混合液处理根尖，以达到解离的目的，通过解离可使组织中的细胞相互分离。<br>（2）图甲中\\(1\\)是有丝分裂前期（染色体散乱分布），\\(2\\)是有丝分裂前的间期，\\(3\\)是中期（着丝粒整齐排列在赤道板上），\\(4\\)是后期（着丝粒分裂，姐妹染色单体分开），\\(5\\)是末期。完整的细胞分裂过程包括间期，但植物细胞有丝分裂过程仅包括分裂前期、中期、后期和末期，结合分析可知，相应的顺序依次是\\(1→3→4→5\\)。<br>（3）图乙中曲线有物质数量逐渐增加的过程，因而表示细胞中核$\\mathrm{DNA}$的数量变化。\\(\\ce{ad}\\)段是分裂间期，\\(\\ce{de}\\)、\\(\\ce{ef}\\)、\\(\\ce{fg}\\)、\\(\\ce{gh}\\)分别是分裂前期、中期、后期、末期。图中\\(\\ce{f}\\)~\\(\\ce{g}\\)段表示有丝分裂后期，其中发生的主要变化是着丝粒分裂，染色体数目加倍，加倍后的染色体在纺锤丝牵引下平均分配移向细胞的两极。<br>（4）有丝分裂$\\mathrm{G_2}$、前期、中期阶段染色体数与核$\\mathrm{DNA}$数之比等于$\\dfrac{1}{2}$；后期姐妹染色单体分开，则之后染色体数与核$\\mathrm{DNA}$数之比等于\\(1\\)。故图如下所示。</p><p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "https://static.xiaoluxue.cn/algo/question_parse/pdf_parse/image/qb8cfdd62_705877321_3_20250719_193405.png"
+              }
+            },
+            {
+              "type": "text",
+              "text": "</p>"
+            },
+            {
+              "type": "text",
+              "text": "【作答区域1】对应的【标准答案】: 使组织中的细胞相互分离"
+            },
+            {
+              "type": "text",
+              "text": "【作答区域1】对应的【学生作答】: "
+            },
+            {
+              "type": "text",
+              "text": "【在此替换为学生作答, 如果是图，type为image_url或者 image，如果是text则是text】"
+            },
+            {
+              "type": "text",
+              "text": "【任务】\n判别【作答区域1】对应的【学生作答】是否正确/部分正确/错误，其中：\n1. 正确：\n    学生的作答结果与标准答案一致，多问时不缺项，过程没有明显错误，允许跳步\n2. 部分正确：\n    学生的作答与标准答案部分一致，但存在一定错误或漏掉小问\n3. 错误：\n    学生的作答与标准答案完全不一致\n\n仅输出\"正确\"、\"部分正确\"、\"错误\"三选一。不要输出其他内容\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot_index": 2,
+      "message": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "请作为一名中学主观题批改老师，依据题目信息与学生的图片作答判断其正确性。\n\n注意事项：\n1. 场景是日常作业，作答过程允许有一定跳过，主要检查结果和关键步骤的正确性\n2. 数理化运算公式中如果学生答案和标准答案公式等价，也判断为正确\n3. 填空题答案中的'/'往往代表多个答案，只需满足一个即可"
+            },
+            {
+              "type": "text",
+              "text": "【题目】: <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">图甲是某同学做洋葱根尖细胞的有丝分裂实验时观察到的图像，图乙表示洋葱细胞的细胞周期中某物质的数量变化曲线，其中\\(1-5\\)为细胞序号。据图回答：</p><p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\"><img src=\"https://static.xiaoluxue.cn/question/content-attach/2f7784e6-f8f3-4ac7-a244-ae2a9fc8a719.png\"></p>\n<br>1. <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">图甲视野中的细胞取自洋葱根尖的【作答区域0】区，实验中常用盐酸酒精混合液处理根尖，目的是【作答区域1】。</p>\n<br>2. <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">植物细胞有丝分裂过程的顺序依次是【作答区域2】（用图甲中的序号和箭头表示）。</p>\n<br>3. <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">图乙表示细胞中【作答区域3】（填“染色体”或“核$\\mathrm{DNA}$”）的数量变化，图中\\(\\ce{f}\\)~\\(\\ce{g}\\)段细胞内发生的主要变化是【作答区域4】。</p>\n<br>4. <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">在下图画出一个细胞周期中“染色体数与核$\\mathrm{DNA}$数之比”的变化规律曲线。</p><p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\"><img src=\"https://static.xiaoluxue.cn/algo/question_parse/pdf_parse/image/qb8cfdd62_705877321_1_20250719_193404.png\" alt=\"index=1\" width=\"307.3333333333333\" height=\"249.33333333333334\"></p>【作答区域5】"
+            },
+            {
+              "type": "text",
+              "text": "【整体解析】: <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">有丝分裂各时期的特征：有丝分裂间期：完成$\\mathrm{DNA}$复制和有关蛋白质的合成，细胞适度生长，核$\\mathrm{DNA}$数目加倍，染色体数目不变。有丝分裂前期，染色体散乱分布；有丝分裂中期，着丝粒排列在赤道板上；有丝分裂后期，着丝粒分裂，两条子染色体移向细胞两极；有丝分裂末期，细胞分裂为两个子细胞，子细胞染色体数目与体细胞染色体数目相同。<br>图甲中\\(1\\)是有丝分裂前期（染色体散乱分布），\\(2\\)是有丝分裂前的间期，\\(3\\)是中期（着丝粒整齐排列在赤道板上），\\(4\\)是后期（着丝粒分裂，姐妹染色单体分开），\\(5\\)是末期。图乙\\(\\ce{ad}\\)段是分裂间期，\\(\\ce{de}\\)、\\(\\ce{ef}\\)、\\(\\ce{fg}\\)、\\(\\ce{gh}\\)分别是分裂前期、中期、后期、末期。<br>（1）图甲视野中的细胞处于不同的分裂时期，说明为分生区的细胞，即图示的材料取自洋葱根尖的分生区，实验中常用盐酸酒精混合液处理根尖，以达到解离的目的，通过解离可使组织中的细胞相互分离。<br>（2）图甲中\\(1\\)是有丝分裂前期（染色体散乱分布），\\(2\\)是有丝分裂前的间期，\\(3\\)是中期（着丝粒整齐排列在赤道板上），\\(4\\)是后期（着丝粒分裂，姐妹染色单体分开），\\(5\\)是末期。完整的细胞分裂过程包括间期，但植物细胞有丝分裂过程仅包括分裂前期、中期、后期和末期，结合分析可知，相应的顺序依次是\\(1→3→4→5\\)。<br>（3）图乙中曲线有物质数量逐渐增加的过程，因而表示细胞中核$\\mathrm{DNA}$的数量变化。\\(\\ce{ad}\\)段是分裂间期，\\(\\ce{de}\\)、\\(\\ce{ef}\\)、\\(\\ce{fg}\\)、\\(\\ce{gh}\\)分别是分裂前期、中期、后期、末期。图中\\(\\ce{f}\\)~\\(\\ce{g}\\)段表示有丝分裂后期，其中发生的主要变化是着丝粒分裂，染色体数目加倍，加倍后的染色体在纺锤丝牵引下平均分配移向细胞的两极。<br>（4）有丝分裂$\\mathrm{G_2}$、前期、中期阶段染色体数与核$\\mathrm{DNA}$数之比等于$\\dfrac{1}{2}$；后期姐妹染色单体分开，则之后染色体数与核$\\mathrm{DNA}$数之比等于\\(1\\)。故图如下所示。</p><p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "https://static.xiaoluxue.cn/algo/question_parse/pdf_parse/image/qb8cfdd62_705877321_3_20250719_193405.png"
+              }
+            },
+            {
+              "type": "text",
+              "text": "</p>"
+            },
+            {
+              "type": "text",
+              "text": "【作答区域2】对应的【标准答案】: \\(1→3→4→5\\)"
+            },
+            {
+              "type": "text",
+              "text": "【作答区域2】对应的【学生作答】: "
+            },
+            {
+              "type": "text",
+              "text": "【在此替换为学生作答, 如果是图，type为image_url或者 image，如果是text则是text】"
+            },
+            {
+              "type": "text",
+              "text": "【任务】\n判别【作答区域2】对应的【学生作答】是否正确/部分正确/错误，其中：\n1. 正确：\n    学生的作答结果与标准答案一致，多问时不缺项，过程没有明显错误，允许跳步\n2. 部分正确：\n    学生的作答与标准答案部分一致，但存在一定错误或漏掉小问\n3. 错误：\n    学生的作答与标准答案完全不一致\n\n仅输出\"正确\"、\"部分正确\"、\"错误\"三选一。不要输出其他内容\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot_index": 3,
+      "message": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "请作为一名中学主观题批改老师，依据题目信息与学生的图片作答判断其正确性。\n\n注意事项：\n1. 场景是日常作业，作答过程允许有一定跳过，主要检查结果和关键步骤的正确性\n2. 数理化运算公式中如果学生答案和标准答案公式等价，也判断为正确\n3. 填空题答案中的'/'往往代表多个答案，只需满足一个即可"
+            },
+            {
+              "type": "text",
+              "text": "【题目】: <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">图甲是某同学做洋葱根尖细胞的有丝分裂实验时观察到的图像，图乙表示洋葱细胞的细胞周期中某物质的数量变化曲线，其中\\(1-5\\)为细胞序号。据图回答：</p><p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\"><img src=\"https://static.xiaoluxue.cn/question/content-attach/2f7784e6-f8f3-4ac7-a244-ae2a9fc8a719.png\"></p>\n<br>1. <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">图甲视野中的细胞取自洋葱根尖的【作答区域0】区，实验中常用盐酸酒精混合液处理根尖，目的是【作答区域1】。</p>\n<br>2. <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">植物细胞有丝分裂过程的顺序依次是【作答区域2】（用图甲中的序号和箭头表示）。</p>\n<br>3. <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">图乙表示细胞中【作答区域3】（填“染色体”或“核$\\mathrm{DNA}$”）的数量变化，图中\\(\\ce{f}\\)~\\(\\ce{g}\\)段细胞内发生的主要变化是【作答区域4】。</p>\n<br>4. <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">在下图画出一个细胞周期中“染色体数与核$\\mathrm{DNA}$数之比”的变化规律曲线。</p><p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\"><img src=\"https://static.xiaoluxue.cn/algo/question_parse/pdf_parse/image/qb8cfdd62_705877321_1_20250719_193404.png\" alt=\"index=1\" width=\"307.3333333333333\" height=\"249.33333333333334\"></p>【作答区域5】"
+            },
+            {
+              "type": "text",
+              "text": "【整体解析】: <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">有丝分裂各时期的特征：有丝分裂间期：完成$\\mathrm{DNA}$复制和有关蛋白质的合成，细胞适度生长，核$\\mathrm{DNA}$数目加倍，染色体数目不变。有丝分裂前期，染色体散乱分布；有丝分裂中期，着丝粒排列在赤道板上；有丝分裂后期，着丝粒分裂，两条子染色体移向细胞两极；有丝分裂末期，细胞分裂为两个子细胞，子细胞染色体数目与体细胞染色体数目相同。<br>图甲中\\(1\\)是有丝分裂前期（染色体散乱分布），\\(2\\)是有丝分裂前的间期，\\(3\\)是中期（着丝粒整齐排列在赤道板上），\\(4\\)是后期（着丝粒分裂，姐妹染色单体分开），\\(5\\)是末期。图乙\\(\\ce{ad}\\)段是分裂间期，\\(\\ce{de}\\)、\\(\\ce{ef}\\)、\\(\\ce{fg}\\)、\\(\\ce{gh}\\)分别是分裂前期、中期、后期、末期。<br>（1）图甲视野中的细胞处于不同的分裂时期，说明为分生区的细胞，即图示的材料取自洋葱根尖的分生区，实验中常用盐酸酒精混合液处理根尖，以达到解离的目的，通过解离可使组织中的细胞相互分离。<br>（2）图甲中\\(1\\)是有丝分裂前期（染色体散乱分布），\\(2\\)是有丝分裂前的间期，\\(3\\)是中期（着丝粒整齐排列在赤道板上），\\(4\\)是后期（着丝粒分裂，姐妹染色单体分开），\\(5\\)是末期。完整的细胞分裂过程包括间期，但植物细胞有丝分裂过程仅包括分裂前期、中期、后期和末期，结合分析可知，相应的顺序依次是\\(1→3→4→5\\)。<br>（3）图乙中曲线有物质数量逐渐增加的过程，因而表示细胞中核$\\mathrm{DNA}$的数量变化。\\(\\ce{ad}\\)段是分裂间期，\\(\\ce{de}\\)、\\(\\ce{ef}\\)、\\(\\ce{fg}\\)、\\(\\ce{gh}\\)分别是分裂前期、中期、后期、末期。图中\\(\\ce{f}\\)~\\(\\ce{g}\\)段表示有丝分裂后期，其中发生的主要变化是着丝粒分裂，染色体数目加倍，加倍后的染色体在纺锤丝牵引下平均分配移向细胞的两极。<br>（4）有丝分裂$\\mathrm{G_2}$、前期、中期阶段染色体数与核$\\mathrm{DNA}$数之比等于$\\dfrac{1}{2}$；后期姐妹染色单体分开，则之后染色体数与核$\\mathrm{DNA}$数之比等于\\(1\\)。故图如下所示。</p><p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "https://static.xiaoluxue.cn/algo/question_parse/pdf_parse/image/qb8cfdd62_705877321_3_20250719_193405.png"
+              }
+            },
+            {
+              "type": "text",
+              "text": "</p>"
+            },
+            {
+              "type": "text",
+              "text": "【作答区域3】对应的【标准答案】: 核$\\mathrm{DNA}$"
+            },
+            {
+              "type": "text",
+              "text": "【作答区域3】对应的【学生作答】: "
+            },
+            {
+              "type": "text",
+              "text": "【在此替换为学生作答, 如果是图，type为image_url或者 image，如果是text则是text】"
+            },
+            {
+              "type": "text",
+              "text": "【任务】\n判别【作答区域3】对应的【学生作答】是否正确/部分正确/错误，其中：\n1. 正确：\n    学生的作答结果与标准答案一致，多问时不缺项，过程没有明显错误，允许跳步\n2. 部分正确：\n    学生的作答与标准答案部分一致，但存在一定错误或漏掉小问\n3. 错误：\n    学生的作答与标准答案完全不一致\n\n仅输出\"正确\"、\"部分正确\"、\"错误\"三选一。不要输出其他内容\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot_index": 4,
+      "message": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "请作为一名中学主观题批改老师，依据题目信息与学生的图片作答判断其正确性。\n\n注意事项：\n1. 场景是日常作业，作答过程允许有一定跳过，主要检查结果和关键步骤的正确性\n2. 数理化运算公式中如果学生答案和标准答案公式等价，也判断为正确\n3. 填空题答案中的'/'往往代表多个答案，只需满足一个即可"
+            },
+            {
+              "type": "text",
+              "text": "【题目】: <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">图甲是某同学做洋葱根尖细胞的有丝分裂实验时观察到的图像，图乙表示洋葱细胞的细胞周期中某物质的数量变化曲线，其中\\(1-5\\)为细胞序号。据图回答：</p><p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\"><img src=\"https://static.xiaoluxue.cn/question/content-attach/2f7784e6-f8f3-4ac7-a244-ae2a9fc8a719.png\"></p>\n<br>1. <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">图甲视野中的细胞取自洋葱根尖的【作答区域0】区，实验中常用盐酸酒精混合液处理根尖，目的是【作答区域1】。</p>\n<br>2. <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">植物细胞有丝分裂过程的顺序依次是【作答区域2】（用图甲中的序号和箭头表示）。</p>\n<br>3. <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">图乙表示细胞中【作答区域3】（填“染色体”或“核$\\mathrm{DNA}$”）的数量变化，图中\\(\\ce{f}\\)~\\(\\ce{g}\\)段细胞内发生的主要变化是【作答区域4】。</p>\n<br>4. <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">在下图画出一个细胞周期中“染色体数与核$\\mathrm{DNA}$数之比”的变化规律曲线。</p><p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\"><img src=\"https://static.xiaoluxue.cn/algo/question_parse/pdf_parse/image/qb8cfdd62_705877321_1_20250719_193404.png\" alt=\"index=1\" width=\"307.3333333333333\" height=\"249.33333333333334\"></p>【作答区域5】"
+            },
+            {
+              "type": "text",
+              "text": "【整体解析】: <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">有丝分裂各时期的特征：有丝分裂间期：完成$\\mathrm{DNA}$复制和有关蛋白质的合成，细胞适度生长，核$\\mathrm{DNA}$数目加倍，染色体数目不变。有丝分裂前期，染色体散乱分布；有丝分裂中期，着丝粒排列在赤道板上；有丝分裂后期，着丝粒分裂，两条子染色体移向细胞两极；有丝分裂末期，细胞分裂为两个子细胞，子细胞染色体数目与体细胞染色体数目相同。<br>图甲中\\(1\\)是有丝分裂前期（染色体散乱分布），\\(2\\)是有丝分裂前的间期，\\(3\\)是中期（着丝粒整齐排列在赤道板上），\\(4\\)是后期（着丝粒分裂，姐妹染色单体分开），\\(5\\)是末期。图乙\\(\\ce{ad}\\)段是分裂间期，\\(\\ce{de}\\)、\\(\\ce{ef}\\)、\\(\\ce{fg}\\)、\\(\\ce{gh}\\)分别是分裂前期、中期、后期、末期。<br>（1）图甲视野中的细胞处于不同的分裂时期，说明为分生区的细胞，即图示的材料取自洋葱根尖的分生区，实验中常用盐酸酒精混合液处理根尖，以达到解离的目的，通过解离可使组织中的细胞相互分离。<br>（2）图甲中\\(1\\)是有丝分裂前期（染色体散乱分布），\\(2\\)是有丝分裂前的间期，\\(3\\)是中期（着丝粒整齐排列在赤道板上），\\(4\\)是后期（着丝粒分裂，姐妹染色单体分开），\\(5\\)是末期。完整的细胞分裂过程包括间期，但植物细胞有丝分裂过程仅包括分裂前期、中期、后期和末期，结合分析可知，相应的顺序依次是\\(1→3→4→5\\)。<br>（3）图乙中曲线有物质数量逐渐增加的过程，因而表示细胞中核$\\mathrm{DNA}$的数量变化。\\(\\ce{ad}\\)段是分裂间期，\\(\\ce{de}\\)、\\(\\ce{ef}\\)、\\(\\ce{fg}\\)、\\(\\ce{gh}\\)分别是分裂前期、中期、后期、末期。图中\\(\\ce{f}\\)~\\(\\ce{g}\\)段表示有丝分裂后期，其中发生的主要变化是着丝粒分裂，染色体数目加倍，加倍后的染色体在纺锤丝牵引下平均分配移向细胞的两极。<br>（4）有丝分裂$\\mathrm{G_2}$、前期、中期阶段染色体数与核$\\mathrm{DNA}$数之比等于$\\dfrac{1}{2}$；后期姐妹染色单体分开，则之后染色体数与核$\\mathrm{DNA}$数之比等于\\(1\\)。故图如下所示。</p><p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "https://static.xiaoluxue.cn/algo/question_parse/pdf_parse/image/qb8cfdd62_705877321_3_20250719_193405.png"
+              }
+            },
+            {
+              "type": "text",
+              "text": "</p>"
+            },
+            {
+              "type": "text",
+              "text": "【作答区域4】对应的【标准答案】: 着丝粒分裂，染色体数目加倍，加倍后的染色体在纺锤丝牵引下平均分配移向细胞的两极（或着丝粒分裂，姐妹染色单体分开成为\\(2\\)条染色体，由纺锤丝牵引分别向两极移动）"
+            },
+            {
+              "type": "text",
+              "text": "【作答区域4】对应的【学生作答】: "
+            },
+            {
+              "type": "text",
+              "text": "【在此替换为学生作答, 如果是图，type为image_url或者 image，如果是text则是text】"
+            },
+            {
+              "type": "text",
+              "text": "【任务】\n判别【作答区域4】对应的【学生作答】是否正确/部分正确/错误，其中：\n1. 正确：\n    学生的作答结果与标准答案一致，多问时不缺项，过程没有明显错误，允许跳步\n2. 部分正确：\n    学生的作答与标准答案部分一致，但存在一定错误或漏掉小问\n3. 错误：\n    学生的作答与标准答案完全不一致\n\n仅输出\"正确\"、\"部分正确\"、\"错误\"三选一。不要输出其他内容\n"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slot_index": 5,
+      "message": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "请作为一名中学主观题批改老师，依据题目信息与学生的图片作答判断其正确性。\n\n注意事项：\n1. 场景是日常作业，作答过程允许有一定跳过，主要检查结果和关键步骤的正确性\n2. 数理化运算公式中如果学生答案和标准答案公式等价，也判断为正确\n3. 填空题答案中的'/'往往代表多个答案，只需满足一个即可"
+            },
+            {
+              "type": "text",
+              "text": "【题目】: <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">图甲是某同学做洋葱根尖细胞的有丝分裂实验时观察到的图像，图乙表示洋葱细胞的细胞周期中某物质的数量变化曲线，其中\\(1-5\\)为细胞序号。据图回答：</p><p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\"><img src=\"https://static.xiaoluxue.cn/question/content-attach/2f7784e6-f8f3-4ac7-a244-ae2a9fc8a719.png\"></p>\n<br>1. <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">图甲视野中的细胞取自洋葱根尖的【作答区域0】区，实验中常用盐酸酒精混合液处理根尖，目的是【作答区域1】。</p>\n<br>2. <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">植物细胞有丝分裂过程的顺序依次是【作答区域2】（用图甲中的序号和箭头表示）。</p>\n<br>3. <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">图乙表示细胞中【作答区域3】（填“染色体”或“核$\\mathrm{DNA}$”）的数量变化，图中\\(\\ce{f}\\)~\\(\\ce{g}\\)段细胞内发生的主要变化是【作答区域4】。</p>\n<br>4. <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">在下图画出一个细胞周期中“染色体数与核$\\mathrm{DNA}$数之比”的变化规律曲线。</p><p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\"><img src=\"https://static.xiaoluxue.cn/algo/question_parse/pdf_parse/image/qb8cfdd62_705877321_1_20250719_193404.png\" alt=\"index=1\" width=\"307.3333333333333\" height=\"249.33333333333334\"></p>【作答区域5】"
+            },
+            {
+              "type": "text",
+              "text": "【整体解析】: <p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">有丝分裂各时期的特征：有丝分裂间期：完成$\\mathrm{DNA}$复制和有关蛋白质的合成，细胞适度生长，核$\\mathrm{DNA}$数目加倍，染色体数目不变。有丝分裂前期，染色体散乱分布；有丝分裂中期，着丝粒排列在赤道板上；有丝分裂后期，着丝粒分裂，两条子染色体移向细胞两极；有丝分裂末期，细胞分裂为两个子细胞，子细胞染色体数目与体细胞染色体数目相同。<br>图甲中\\(1\\)是有丝分裂前期（染色体散乱分布），\\(2\\)是有丝分裂前的间期，\\(3\\)是中期（着丝粒整齐排列在赤道板上），\\(4\\)是后期（着丝粒分裂，姐妹染色单体分开），\\(5\\)是末期。图乙\\(\\ce{ad}\\)段是分裂间期，\\(\\ce{de}\\)、\\(\\ce{ef}\\)、\\(\\ce{fg}\\)、\\(\\ce{gh}\\)分别是分裂前期、中期、后期、末期。<br>（1）图甲视野中的细胞处于不同的分裂时期，说明为分生区的细胞，即图示的材料取自洋葱根尖的分生区，实验中常用盐酸酒精混合液处理根尖，以达到解离的目的，通过解离可使组织中的细胞相互分离。<br>（2）图甲中\\(1\\)是有丝分裂前期（染色体散乱分布），\\(2\\)是有丝分裂前的间期，\\(3\\)是中期（着丝粒整齐排列在赤道板上），\\(4\\)是后期（着丝粒分裂，姐妹染色单体分开），\\(5\\)是末期。完整的细胞分裂过程包括间期，但植物细胞有丝分裂过程仅包括分裂前期、中期、后期和末期，结合分析可知，相应的顺序依次是\\(1→3→4→5\\)。<br>（3）图乙中曲线有物质数量逐渐增加的过程，因而表示细胞中核$\\mathrm{DNA}$的数量变化。\\(\\ce{ad}\\)段是分裂间期，\\(\\ce{de}\\)、\\(\\ce{ef}\\)、\\(\\ce{fg}\\)、\\(\\ce{gh}\\)分别是分裂前期、中期、后期、末期。图中\\(\\ce{f}\\)~\\(\\ce{g}\\)段表示有丝分裂后期，其中发生的主要变化是着丝粒分裂，染色体数目加倍，加倍后的染色体在纺锤丝牵引下平均分配移向细胞的两极。<br>（4）有丝分裂$\\mathrm{G_2}$、前期、中期阶段染色体数与核$\\mathrm{DNA}$数之比等于$\\dfrac{1}{2}$；后期姐妹染色单体分开，则之后染色体数与核$\\mathrm{DNA}$数之比等于\\(1\\)。故图如下所示。</p><p class=\"tiptap-paragraph\" preservewhitespace=\"full\" style=\"text-align: left;\">"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "https://static.xiaoluxue.cn/algo/question_parse/pdf_parse/image/qb8cfdd62_705877321_3_20250719_193405.png"
+              }
+            },
+            {
+              "type": "text",
+              "text": "</p>"
+            },
+            {
+              "type": "text",
+              "text": "【作答区域5】对应的【标准答案】:"
+            },
+            {
+              "type": "image_url",
+              "image_url": {
+                "url": "https://static.xiaoluxue.cn/algo/question_parse/pdf_parse/image/qb8cfdd62_705877321_2_20250719_193404.png"
+              }
+            },
+            {
+              "type": "text",
+              "text": "【作答区域5】对应的【学生作答】: "
+            },
+            {
+              "type": "text",
+              "text": "【在此替换为学生作答, 如果是图，type为image_url或者 image，如果是text则是text】"
+            },
+            {
+              "type": "text",
+              "text": "【任务】\n判别【作答区域5】对应的【学生作答】是否正确/部分正确/错误，其中：\n1. 正确：\n    学生的作答结果与标准答案一致，多问时不缺项，过程没有明显错误，允许跳步\n2. 部分正确：\n    学生的作答与标准答案部分一致，但存在一定错误或漏掉小问\n3. 错误：\n    学生的作答与标准答案完全不一致\n\n仅输出\"正确\"、\"部分正确\"、\"错误\"三选一。不要输出其他内容\n"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
