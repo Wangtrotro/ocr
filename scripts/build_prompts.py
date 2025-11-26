@@ -23,6 +23,8 @@ PROMPT_TEMPLATE = """【任务】
 仅输出"正确"、"部分正确"、"错误"三选一。不要输出其他内容
 """
 
+STUDENT_PLACEHOLDER = "【在此替换为学生作答, 如果是图，type为image_url或者 image，如果是text则是text】"
+
 
 def build_prompt_list(
     question_id: str,
@@ -39,7 +41,7 @@ def build_prompt_list(
 
     prompts: List[Dict[str, Any]] = []
     # 用占位内容防止 parts 为空，调用方可替换成真实学生作答
-    placeholder_student = {"content": "【在此替换为学生作答】", "answer_type": ""}
+    placeholder_student = {"content": STUDENT_PLACEHOLDER, "answer_type": ""}
 
     for slot in question.get("slots") or []:
         idx = slot.get("global_index")
@@ -50,6 +52,7 @@ def build_prompt_list(
             placeholder_student,
             idx,
             as_image=as_image,
+            student_placeholder=STUDENT_PLACEHOLDER,
         )
         prompt_text = PROMPT_TEMPLATE.format(slot_idx=idx)
         messages = _wrap_as_message([*parts, prompt_text])
@@ -73,7 +76,10 @@ def _wrap_as_message(parts: List[Any]) -> List[Dict[str, Any]]:
 
     content_parts: List[Dict[str, str]] = []
     for part in parts:
-        text = "" if part is None else str(part).strip()
+        raw = "" if part is None else str(part)
+        if not raw.strip():
+            continue
+        text = raw
         if text.startswith("http://") or text.startswith("https://"):
             content_parts.append({"type": "image_url", "image_url": {"url": text}})
         else:

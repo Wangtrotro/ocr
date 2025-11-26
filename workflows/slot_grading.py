@@ -50,6 +50,7 @@ def _build_parts(
     slot_index: int,
     *,
     as_image: set[str],
+    student_placeholder: str | None = None,
 ) -> List[Any]:
     """组合提示文本与图片 URL（正确性判定）。"""
     parts: List[Any] = []
@@ -69,8 +70,12 @@ def _build_parts(
     # 学生作答：若 answer_type 表示图片（白板/拍照），则将 URL 单独作为 image_url
     ans_content = (student_answer or {}).get("content") or ""
     ans_type = (student_answer or {}).get("answer_type") or ""
+    placeholder_hit = bool(student_placeholder) and ans_content.strip() == student_placeholder.strip()
     img_types = {"白板", "拍照"}
-    if ans_type in img_types and ans_content.strip().startswith(("http://", "https://")):
+    if placeholder_hit:
+        parts.append(f"【作答区域{slot_index}】对应的【学生作答】: ")
+        parts.append(student_placeholder)
+    elif ans_type in img_types and ans_content.strip().startswith(("http://", "https://")):
         parts.append(f"【作答区域{slot_index}】对应的【学生作答】:")
         parts.append(ans_content.strip())
     else:
