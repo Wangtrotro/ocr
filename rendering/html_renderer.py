@@ -127,6 +127,27 @@ def _shuffle_by_answer_record(rows: list[dict], seed: int | None = None) -> list
     return shuffled
 
 
+def _cap_by_space_count(rows: list[dict], cap: int | None) -> list[dict]:
+    """按学科对 slot 数量截断，保持 HTML 与 CSV 顺序一致。"""
+    if cap is None or cap <= 0:
+        return rows
+    kept: list[dict] = []
+    slots_per_subject: dict[str, int] = {}
+    dropped = 0
+    for r in rows:
+        slots = r.get("slots") or []
+        slot_count = len(slots)
+        subj = (r.get("subject_name") or "未知学科").strip() or "未知学科"
+        current = slots_per_subject.get(subj, 0)
+        if current + slot_count > cap:
+            dropped += 1
+            continue
+        slots_per_subject[subj] = current + slot_count
+        kept.append(r)
+    print(f"[cap-space] per_subject_cap={cap}, keep_records={len(kept)}, dropped_records={dropped}, slots_per_subject={slots_per_subject}")
+    return kept
+
+
 def render_run(
     run_dir: Path,
     output_path: Path | None = None,
@@ -136,6 +157,7 @@ def render_run(
     *,
     shuffle_answer_records: bool = False,
     shuffle_seed: int | None = None,
+    space_num_cap: int | None = None,
 ) -> Path | list[Path]:
     results_dir = run_dir / "results"
     if not results_dir.exists():
@@ -151,6 +173,9 @@ def render_run(
     if shuffle_answer_records:
         # 打乱 answer_record_id 顺序，同时对 HTML 与 CSV 使用同一顺序，便于对齐查看
         rows = _shuffle_by_answer_record(rows, shuffle_seed)
+    rows = _cap_by_space_count(rows, space_num_cap)
+    if not rows:
+        raise RuntimeError("no result files to render after space cap")
     grouped: dict[str, list[dict]] = {}
     for row in rows:
         key = (row.get("subject_name") or "未知学科").strip() or "未知学科"
@@ -228,9 +253,10 @@ def _build_html(rows: list[dict], subject: str) -> str:
                 """
             )
         question_html = row.get("question_text") or row.get("question_content") or ""
-        question_html = re.sub(r"【作答区域(\\d+)】", r"<span class='blank-highlight'>【作答区域\\1】</span>", question_html)
+        # 将题干中的占位符高亮，确保数字被正确匹配
+        question_html = re.sub(r"【作答区域(\d+)】", r"<span class='blank-highlight'>【作答区域\1】</span>", question_html)
         answer_html = row.get("analysis_text") or ""
-        answer_html = re.sub(r"【作答区域(\\d+)】", r"<span class='blank-highlight'>【作答区域\\1】</span>", answer_html)
+        answer_html = re.sub(r"【作答区域(\d+)】", r"<span class='blank-highlight'>【作答区域\1】</span>", answer_html)
         card = f"""
         <div class='question-card'>
             <div class='header'>
@@ -366,6 +392,7 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--disable-sample", action="store_true", help="关闭抽样，保留全部记录")
     parser.add_argument("--shuffle-answer-records", action="store_true", help="按 answer_record_id 打乱顺序（HTML 与 CSV 对齐使用）")
     parser.add_argument("--shuffle-seed", type=int, default=42, help="打乱顺序的随机种子")
+    parser.add_argument("--space-num-cap", type=int, help="按学科保留的 slot 数量上限（在抽样、shuffle 后生效）")
     return parser.parse_args()
 
 
@@ -381,6 +408,7 @@ def main() -> None:
         args.disable_sample,
         shuffle_answer_records=args.shuffle_answer_records,
         shuffle_seed=args.shuffle_seed,
+        space_num_cap=args.space_num_cap,
     )
     print(f"✓ 已生成 HTML: {out_path}")
 
