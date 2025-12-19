@@ -1,0 +1,17 @@
+[
+  {
+    "file_name": "-1.webp",
+    "correct": "-1",
+    "wrong": "2根棍子"
+  },
+  {
+    "file_name": "R.webp",
+    "correct": "R",
+    "wrong": "k"
+  },
+  {
+    "file_name": "Z.webp",
+    "correct": "Z",
+    "wrong": "2"
+  }
+]

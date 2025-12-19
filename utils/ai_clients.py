@@ -40,6 +40,8 @@ def auto_max_tokens(model: str) -> int:
     elif model.startswith("gpt"):
         return 32_768
     elif model.startswith("doubao"):
+        if model == "doubao-seed-1-8-251215":
+            return 64_000
         return 12_288    
     else:
         return DEFAULT_MAX_TOKENS
@@ -74,6 +76,7 @@ class ModelNames:
     DOUBAO_1_6 = "doubao-seed-1-6-250615"
     DOUBAO_1_6_THINKING = "doubao-seed-1-6-thinking-250615"    
     DOUBAO_1_6_251015 = "doubao-seed-1-6-251015"    
+    DOUBAO_1_8_251215 = "doubao-seed-1-8-251215"
 
     @staticmethod
     def to_open_router_name(model: str) -> str:

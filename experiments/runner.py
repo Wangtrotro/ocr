@@ -103,6 +103,11 @@ def run_experiment(config: Dict[str, Any], *, base_dir: Path | None = None) -> P
                             subject_name=case.get("subject_name", ""),
                             thinking=thinking,
                             as_image=set(config.get("as_image") or []),
+                            enable_ocr=config.get("enable_ocr", False),
+                            ocr_no_chinese=config.get("ocr_no_chinese", True),
+                            ocr_min_length=config.get("ocr_min_length", 0),
+                            add_image_shots=config.get("add_image_shots", False),
+                            image_shot_version=config.get("image_shot_version", "v1"),
                         )
                         result["answer_record_id"] = case["answer_record_id"]
                         _save_result(result, results_dir)
@@ -292,6 +297,11 @@ def _parse_args() -> argparse.Namespace:
         "--as-image",
         help="逗号分隔，支持 question,answer,analysis，指示哪些字段按图文混排拆分",
     )
+    parser.add_argument("--ocr-no-chinese", type=int, default=1, help="缺少中文时是否触发 OCR 文本提示，1 开启 0 关闭")
+    parser.add_argument("--enable-ocr", action="store_true", help="是否启用 OCR 识别（默认关闭）")
+    parser.add_argument("--ocr-min-length", type=int, default=0, help="OCR 结果最小长度，小于该值且无中文时追加 OCR 提示")
+    parser.add_argument("--add-image-shots", action="store_true", help="在判分提示中追加图像识别示例说明")
+    parser.add_argument("--image-shot-version", default=None, help="图像示例版本，指定 add-image-shots 时必填")
     return parser.parse_args()
 
 
@@ -312,6 +322,11 @@ def main() -> None:
         "thinking": args.enable_doubao_thinking,
         "keep_raw_html": args.keep_raw_html,
         "as_image": [x.strip() for x in (args.as_image.split(",") if args.as_image else []) if x.strip()],
+        "enable_ocr": args.enable_ocr,
+        "ocr_no_chinese": bool(args.ocr_no_chinese),
+        "ocr_min_length": args.ocr_min_length,
+        "add_image_shots": args.add_image_shots,
+        "image_shot_version": args.image_shot_version,
     }
     run_experiment(config, base_dir=BASE_DIR)
 
