@@ -15,7 +15,11 @@
       --runs exp_keephtml_asimg_answer_analysis_OcrNoCn_OcrMin100 \
       --runs exp_keephtml_asimg_answer_analysis_OcrAllowCn_OcrMin100 \
       --runs exp_keephtml_asimg_answer_analysis_OcrNoCn_OcrMin5 \
-      --runs exp_keephtml_asimg_answer_analysis_ImageShotV1 
+      --runs exp_keephtml_asimg_answer_analysis_ImageShotV1 \
+      --runs exp_keephtml_asimg_answer_analysis_doubao_1_6_think \
+      --runs exp_keephtml_asimg_answer_analysis_doubao_1_8_think \
+      --runs exp_keephtml_asimg_answer_analysis_doubao_1_6 \
+      --runs exp_keephtml_asimg_answer_analysis_doubao_1_8 \
 """
 
 from __future__ import annotations
@@ -36,7 +40,11 @@ DEFAULT_RUNS = [
     "exp_keephtml_asimg_answer_analysis_OcrNoCn_OcrMin100",
     "exp_keephtml_asimg_answer_analysis_OcrAllowCn_OcrMin100",
     "exp_keephtml_asimg_answer_analysis_OcrNoCn_OcrMin5",
-    "exp_keephtml_asimg_answer_analysis_ImageShotV1"
+    "exp_keephtml_asimg_answer_analysis_ImageShotV1",
+    "exp_keephtml_asimg_answer_analysis_doubao_1_6",
+    "exp_keephtml_asimg_answer_analysis_doubao_1_8",
+    "exp_keephtml_asimg_answer_analysis_doubao_1_6_think",
+    "exp_keephtml_asimg_answer_analysis_doubao_1_8_think",
 ]
 
 

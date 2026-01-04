@@ -8,9 +8,14 @@ from typing import Dict, List
 
 
 _BLANK_SPAN_RE = re.compile(
-    r'<span[^>]*data-tiptype="question-blank_filling"[^>]*></span>',
+    # 允许 blank span 内带单位/latex 等内容，例如:
+    #   <span ...></span>
+    #   <span ...>\(\mathrm{km}\)</span>
+    # 注意：这里非贪婪匹配 span 内容，避免跨多个 span 过度吞噬
+    r'<span[^>]*data-tiptype="question-blank_filling"[^>]*>[\s\S]*?</span>',
     flags=re.IGNORECASE,
 )
+
 
 
 def _decode_entities(text: str) -> str:
