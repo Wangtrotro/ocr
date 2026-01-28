@@ -5,12 +5,7 @@ from __future__ import annotations
 import asyncio
 import re
 import time
-import base64
-import json
-import mimetypes
-from dataclasses import dataclass
-from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, List
 
 from utils.ai_clients import doubao_think_extra_body, get_llm_client
 from utils.ai_clients import retry_with_validator
@@ -18,46 +13,43 @@ from utils.huanyuan_ocr import ocr
 
 IMG_RE = re.compile(r'<img[^>]*src="([^"]+)"[^>]*>', flags=re.IGNORECASE)
 
+# workflow v1（原版）：提示词“一前一后”拼接
+# - base prompt 放在最前
+# - task prompt 放在最后（作为 call_multi_image_model_async 的 prompt 参数）
+BASE_PROMPT = "\n".join(
+    [
+        "请作为一名中学主观题批改老师，依据题目信息与学生的图片作答判断其正确性。",
+        "",
+        "注意事项：",
+        "1. 场景是日常作业，作答过程允许有一定跳过，主要检查结果和关键步骤的正确性",
+        "2. 数理化运算公式中如果学生答案和标准答案公式等价，也判断为正确",
+        "3. 填空题答案中的'/'往往代表多个答案，只需满足一个即可",
+    ]
+)
+
+
+def build_task_prompt(slot_idx: int) -> str:
+    return "\n".join(
+        [
+            "【任务】",
+            f"判别【作答区域{slot_idx}】对应的【学生作答】是否正确/部分正确/错误，其中：",
+            "1. 正确：",
+            "    学生的作答结果与标准答案一致，多问时不缺项，过程没有明显错误，允许跳步",
+            "2. 部分正确：",
+            "    学生的作答与标准答案部分一致，但存在一定错误或漏掉小问",
+            "3. 错误：",
+            "    学生的作答与标准答案完全不一致",
+            "",
+            '仅输出"正确"、"部分正确"、"错误"三选一。不要输出其他内容',
+        ]
+    )
+
 def has_chinese(text):
     # 匹配中文字符的正则表达式
     pattern = re.compile(r'[\u4e00-\u9fff]+')
     match = pattern.search(text)
     return match is not None
 
-
-def _build_image_shot(version: str = "v1") -> str:
-    """构造图片识别示例提示，图片以 data URI 形式嵌入。"""
-    base_dir = Path("pic_shots") / version
-    config_path = base_dir / "config.json"
-    if not config_path.exists():
-        return ""
-    try:
-        config = json.loads(config_path.read_text(encoding="utf-8"))
-    except (json.JSONDecodeError, OSError):
-        return ""
-    examples: List[str] = []
-    for idx, item in enumerate(config or [], start=1):
-        file_name = (item.get("file_name") or item.get("file name") or "").strip()
-        correct = (item.get("correct") or "").strip()
-        wrong = (item.get("wrong") or "").strip()
-        if not file_name or not correct or not wrong:
-            continue
-        file_path = base_dir / file_name
-        if not file_path.exists():
-            continue
-        mime = mimetypes.guess_type(file_path.name)[0] or "image/png"
-        try:
-            encoded = base64.b64encode(file_path.read_bytes()).decode("utf-8")
-        except OSError:
-            continue
-        data_uri = f"data:{mime};base64,{encoded}"
-        examples.append(
-            f"例{idx}，图片{{{data_uri}}}，标准答案为\"{correct}\"时，可以识别为\"{correct}\"而不是\"{wrong}\";"
-        )
-    if not examples:
-        return ""
-    header = "5. 当图中的内容比较少时，你需要把图中的图片识别尽量识别成有意义的数字、字母、公式，例如："
-    return "\n".join([header, *examples])
 
 def _split_text_and_images(text: str) -> List[Any]:
     """将包含 <img src="..."> 的文本拆分为 text/image_url 片段。"""
@@ -99,26 +91,10 @@ def _build_parts(
     ocr_no_chinese: bool = True,
     enable_ocr: bool = False,
     ocr_min_length: int = 0,
-    add_image_shots: bool = False,
-    image_shot_version: str = None,
 ) -> List[Any]:
     """组合提示文本与图片 URL（正确性判定）。"""
     parts: List[Any] = []
-    _prompt = """请作为一名中学主观题批改老师，依据题目信息与学生的图片作答判断其正确性。
-
-注意事项：
-1. 场景是日常作业，作答过程允许有一定跳过，主要检查结果和关键步骤的正确性
-2. 数理化运算公式中如果学生答案和标准答案公式等价，也判断为正确
-3. 填空题答案中的'/'往往代表多个答案，只需满足一个即可
-4. ocr参考结果作为参考，以图片中作答为主"""
-
-    if add_image_shots:
-        if not image_shot_version:
-            raise ValueError("image_shot_version 未指定，但 add_image_shots=True")
-        image_shots = _build_image_shot(image_shot_version)
-        if image_shots:
-            _prompt = f"{_prompt}\n{image_shots}"
-    parts.append(_prompt)
+    parts.append(BASE_PROMPT)
     parts.extend(_maybe_split(f"【题目】: {question_text}", use_image="question" in as_image))
     if analysis_text:
         parts.extend(_maybe_split(f"【整体解析】: {analysis_text}", use_image="analysis" in as_image))
@@ -194,8 +170,6 @@ async def _grade_slot(
     enable_ocr: bool,
     ocr_no_chinese: bool,
     ocr_min_length: int,
-    add_image_shots: bool,
-    image_shot_version: str | None,
 ) -> dict:
     """评测单个作答区域，返回结果字典。"""
     if "global_index" not in slot:
@@ -211,20 +185,8 @@ async def _grade_slot(
         enable_ocr=enable_ocr,
         ocr_no_chinese=ocr_no_chinese,
         ocr_min_length=ocr_min_length,
-        add_image_shots=add_image_shots,
-        image_shot_version=image_shot_version,
     )
-    prompt = f"""【任务】
-判别【作答区域{slot_idx}】对应的【学生作答】是否正确/部分正确/错误，其中：
-1. 正确：
-    学生的作答结果与标准答案一致，多问时不缺项，过程没有明显错误，允许跳步
-2. 部分正确：
-    学生的作答与标准答案部分一致，但存在一定错误或漏掉小问
-3. 错误：
-    学生的作答与标准答案完全不一致
-
-仅输出"正确"、"部分正确"、"错误"三选一。不要输出其他内容
-"""
+    prompt = build_task_prompt(int(slot_idx))
     start = time.time()
     def _preprocessor(resp):
         if isinstance(resp, dict):
@@ -314,8 +276,6 @@ async def evaluate_record(
     enable_ocr: bool = False,
     ocr_no_chinese: bool = True,
     ocr_min_length: int = 0,
-    add_image_shots: bool = False,
-    image_shot_version: str | None = None,
 ) -> dict:
     """并发评测一个作答记录，返回字典结果。
 
@@ -339,8 +299,6 @@ async def evaluate_record(
                 enable_ocr=enable_ocr,
                 ocr_no_chinese=ocr_no_chinese,
                 ocr_min_length=ocr_min_length,
-                add_image_shots=add_image_shots,
-                image_shot_version=image_shot_version,
             )
 
     tasks = [run_slot(slot, student) for slot, student in zip(slots, student_answers)]

@@ -8,20 +8,8 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 from question_bank.repository import QuestionRepository
-from workflows.slot_grading import _build_parts
+from workflows.slot_grading import _build_parts, build_task_prompt
 
-
-PROMPT_TEMPLATE = """【任务】
-判别【作答区域{slot_idx}】对应的【学生作答】是否正确/部分正确/错误，其中：
-1. 正确：
-    学生的作答结果与标准答案一致，多问时不缺项，过程没有明显错误，允许跳步
-2. 部分正确：
-    学生的作答与标准答案部分一致，但存在一定错误或漏掉小问
-3. 错误：
-    学生的作答与标准答案完全不一致
-
-仅输出"正确"、"部分正确"、"错误"三选一。不要输出其他内容
-"""
 
 STUDENT_PLACEHOLDER = "【在此替换为学生作答, 如果是图，type为image_url或者 image，如果是text则是text】"
 
@@ -54,7 +42,7 @@ def build_prompt_list(
             as_image=as_image,
             student_placeholder=STUDENT_PLACEHOLDER,
         )
-        prompt_text = PROMPT_TEMPLATE.format(slot_idx=idx)
+        prompt_text = build_task_prompt(int(idx))
         messages = _wrap_as_message([*parts, prompt_text])
         prompts.append(
             {

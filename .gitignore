@@ -14,8 +14,6 @@ pics/
 ocr_results/
 json_results*/
 data/json_data/
-runs/
 *.log
-data/
 uv.lock
 tmp/

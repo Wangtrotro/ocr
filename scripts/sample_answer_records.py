@@ -12,10 +12,17 @@ def sample_records(
     per_subject: int,
     random_state: int = 42,
     filter_single_space_question: bool = False,
+    subjects: list[str] | None = None,
 ) -> None:
     df = pd.read_csv(src)
     if "answer_record_id" not in df.columns or "subject_name" not in df.columns:
         raise ValueError("CSV 缺少 answer_record_id 或 subject_name 列")
+
+    # 按学科过滤
+    if subjects:
+        before = len(df)
+        df = df[df["subject_name"].isin(subjects)]
+        print(f"按学科过滤 {subjects}: {before} -> {len(df)}")
 
     if filter_single_space_question:
         counts = df["answer_record_id"].astype(str).value_counts()
@@ -51,6 +58,11 @@ def main() -> None:
         action="store_true",
         help="过滤掉仅有 1 行作答（仅 1 个空）的 answer_record_id",
     )
+    parser.add_argument(
+        "--subjects",
+        nargs="+",
+        help="只抽取指定学科，多个学科用空格分隔，如: --subjects 语文 英语 历史",
+    )
     args = parser.parse_args()
 
     sample_records(
@@ -59,6 +71,7 @@ def main() -> None:
         args.per_subject,
         args.seed,
         args.filter_single_space_question,
+        args.subjects,
     )
 
 
