@@ -1,26 +1,20 @@
 #!/usr/bin/env python3
-"""将 eval_result 渲染为 HTML，并支持从混淆矩阵跳转到具体样本列表。
-
-输入示例：
-    --run-dir runs/20251126-151208
-    --merged runs/20251126-151208/merged_with_labels_1128.csv
-输出示例：
-    runs/20251126-151208/eval_result/report.html
-"""
+"""将 eval_result 渲染为报告（HTML / Markdown）。"""
 
 from __future__ import annotations
 
 import argparse
 import html
 import json
+import re
 from pathlib import Path
 from typing import Dict, List, Tuple
 
 import pandas as pd
-import re
 
 LABEL_ORDER = ["正确", "部分正确", "错误"]
 GROUP_ORDER = ["overall", "exclude_nonsense", "nonsense"]
+NOTE_MACRO_MICRO = "macro=按类别等权平均；micro=按全部样本汇总计算"
 
 
 def _require_file(path: Path, desc: str) -> None:
@@ -28,8 +22,113 @@ def _require_file(path: Path, desc: str) -> None:
         raise FileNotFoundError(f"未找到{desc}: {path}")
 
 
+def load_confusions(confusion_dir: Path) -> List[Dict]:
+    """读取混淆矩阵 JSON 列表。"""
+    if not confusion_dir.exists():
+        return []
+    items: List[Dict] = []
+    for path in sorted(confusion_dir.glob("*.json")):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        items.append(data)
+    return items
+
+
+def _format_float(val) -> str:
+    try:
+        return f"{float(val):.4f}"
+    except Exception:  # noqa: BLE001
+        return str(val)
+
+
+def load_metrics_summary(path: Path) -> pd.DataFrame:
+    """读取指标摘要表并按 subject/group 排序。"""
+    df = pd.read_csv(path, encoding="utf-8")
+    df["subject"] = df["subject"].fillna("")
+    required = [
+        "subject",
+        "group",
+        "samples_with_correct_label",
+        "accuracy",
+        "macro_precision",
+        "macro_recall",
+        "macro_f1",
+        "micro_precision",
+        "micro_recall",
+        "micro_f1",
+    ]
+    missing = [c for c in required if c not in df.columns]
+    if missing:
+        raise ValueError(f"指标摘要缺少列: {missing}")
+    df["subject_display"] = df["subject"].replace("", "overall")
+    df["group"] = pd.Categorical(df["group"], categories=GROUP_ORDER, ordered=True)
+    subject_list = sorted(set(df["subject_display"]) - {"overall"})
+    subject_order = ["overall"] + subject_list
+    df["subject_display"] = pd.Categorical(df["subject_display"], categories=subject_order, ordered=True)
+    df = df.sort_values(by=["subject_display", "group"], kind="stable").reset_index(drop=True)
+    return df
+
+
+def metrics_table_markdown(df: pd.DataFrame) -> str:
+    display_cols = [
+        ("subject_display", "subject"),
+        ("group", "group"),
+        ("samples_with_correct_label", "samples"),
+        ("accuracy", "accuracy"),
+        ("macro_precision", "macro_precision"),
+        ("macro_recall", "macro_recall"),
+        ("macro_f1", "macro_f1"),
+        ("micro_precision", "micro_precision"),
+        ("micro_recall", "micro_recall"),
+        ("micro_f1", "micro_f1"),
+    ]
+    df_fmt = df.copy()
+    for col in ["accuracy", "macro_precision", "macro_recall", "macro_f1", "micro_precision", "micro_recall", "micro_f1"]:
+        df_fmt[col] = df_fmt[col].map(_format_float)
+    df_fmt = df_fmt[[c for c, _ in display_cols]]
+    df_fmt.columns = [label for _, label in display_cols]
+    return df_fmt.to_markdown(index=False, tablefmt="github")
+
+
+def confusion_markdown(item: Dict) -> str:
+    """将单个混淆矩阵渲染为 Markdown 表格字符串。"""
+    subject = item.get("subject") or "overall"
+    group = item.get("group", "")
+    conf = item.get("confusion", {})
+    header = ["实际 \\ 预测"] + [f"预测:{lbl}" for lbl in LABEL_ORDER]
+    lines = []
+    for gold in LABEL_ORDER:
+        row = [f"实际:{gold}"]
+        for pred in LABEL_ORDER:
+            row.append(str(conf.get(gold, {}).get(pred, 0)))
+        lines.append(row)
+    table_df = pd.DataFrame(lines, columns=header)
+    table_md = table_df.to_markdown(index=False, tablefmt="github")
+    support = item.get("support", 0)
+    return f"#### {subject} - {group}\n\n支持样本: {support}\n\n{table_md}\n"
+
+
+def build_markdown(run_dir: Path, summary_df: pd.DataFrame, confusions: List[Dict], title: str) -> str:
+    parts: List[str] = []
+    parts.append(f"# {title}")
+    parts.append(f"- run_dir: {run_dir}")
+    parts.append(f"- 指标说明: {NOTE_MACRO_MICRO}")
+    parts.append("\n## 指标总览\n")
+    parts.append(metrics_table_markdown(summary_df))
+    if confusions:
+        parts.append("\n## 混淆矩阵\n")
+
+        def sort_key(item: Dict):
+            subj = item.get("subject") or "overall"
+            grp = item.get("group", "")
+            return (subj, GROUP_ORDER.index(grp) if grp in GROUP_ORDER else len(GROUP_ORDER))
+
+        for item in sorted(confusions, key=sort_key):
+            parts.append(confusion_markdown(item))
+    return "\n".join(parts).strip() + "\n"
+
+
 def _format_value(value) -> str:
-    """格式化展示值，支持链接/图片/MathJax，与 html_renderer 风格一致。"""
+    """格式化展示值，支持链接/图片/MathJax。"""
     if value is None:
         return ""
     text = str(value)
@@ -40,16 +139,6 @@ def _format_value(value) -> str:
     if "$" in text or "\\(" in text or "\\[" in text:
         return f"<span class='math'>{text}</span>"
     return html.escape(text)
-
-
-def _load_confusions(confusion_dir: Path) -> List[Dict]:
-    items: List[Dict] = []
-    if not confusion_dir.exists():
-        return items
-    for path in sorted(confusion_dir.glob("*.json")):
-        data = json.loads(path.read_text(encoding="utf-8"))
-        items.append(data)
-    return items
 
 
 def _normalize_bool(series: pd.Series) -> pd.Series:
@@ -156,19 +245,17 @@ def _build_confusion_html(
         table_rows.append("<tr>" + "".join(row_cells) + "</tr>")
 
     table_html = "<table class='conf-table'>" + header_html + "".join(table_rows) + "</table>"
-    # 生成对应的案例区块
     for gold in LABEL_ORDER:
         for pred in LABEL_ORDER:
             anchor = _slug(subject_label or "overall", group, gold, pred)
             cases = _collect_cases(df, group, gold, pred)
-            # 注入 slot 元数据，便于卡片渲染
             if not cases.empty:
                 metas = []
-                for _, r in cases.iterrows():
+                for _, row in cases.iterrows():
                     key = (
-                        str(r.get("answer_record_id")),
-                        str(r.get("sub_question_index")),
-                        str(r.get("space_index")),
+                        str(row.get("answer_record_id")),
+                        str(row.get("sub_question_index")),
+                        str(row.get("space_index")),
                     )
                     meta = slots_map.get(key, {})
                     metas.append(meta)
@@ -192,7 +279,6 @@ def _collect_cases(df: pd.DataFrame, group: str, gold: str, pred: str) -> pd.Dat
 
 
 def _cases_section(subject: str, group: str, gold: str, pred: str, anchor: str, cases: pd.DataFrame) -> str:
-    """单空卡片展示，风格与 html_renderer 相似，但按 slot 维度。"""
     cards = []
     for _, row in cases.iterrows():
         cards.append(_slot_card(row))
@@ -203,13 +289,10 @@ def _cases_section(subject: str, group: str, gold: str, pred: str, anchor: str, 
 def _highlight_blanks(text: str) -> str:
     if not text:
         return ""
-    import re
-
-    return re.sub(r"【作答区域(\\d+)】", r"<span class='blank-highlight'>【作答区域\\1】</span>", text)
+    return re.sub(r"【作答区域(\d+)】", r"<span class='blank-highlight'>【作答区域\1】</span>", text)
 
 
 def _slot_card(row: pd.Series) -> str:
-    """使用 results 中的 slot 信息，还原单空卡片."""
     meta = row.get("_slot_meta") or {}
     slot = meta.get("slot") or {}
     question_text = _highlight_blanks(meta.get("question_text") or "")
@@ -218,7 +301,6 @@ def _slot_card(row: pd.Series) -> str:
     standard_answer = slot.get("standard_answer") or ""
     raw_response = slot.get("raw_response") or ""
     nonsense = slot.get("nonsense_result") or ""
-    sub_idx = slot.get("sub_question_index") or row.get("sub_question_index")
     blank_idx = slot.get("blank_index") or row.get("space_index")
     result = slot.get("result") or row.get("model_result_normalized") or ""
     human_label = row.get("human_label_correct_normalized") or ""
@@ -357,55 +439,39 @@ document.addEventListener('DOMContentLoaded', function() {
     return "\n".join(parts)
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description="渲染 eval_result 为 HTML，可从混淆矩阵跳转查看样本。")
-    parser.add_argument(
-        "--run-dir",
-        default="runs/20251126-151208",
-        help="run 目录，默认 runs/20251126-151208",
-    )
-    parser.add_argument(
-        "--merged",
-        help="合并后的 CSV 路径，默认 run_dir/merged_with_labels_1128.csv",
-    )
-    parser.add_argument(
-        "--output",
-        help="输出 HTML 路径，默认 run_dir/eval_result/report.html",
-    )
-    parser.add_argument(
-        "--title",
-        default="评估结果",
-        help="页面标题，默认 评估结果",
-    )
-    parser.add_argument(
-        "--per-subject-exclude",
-        dest="per_subject_exclude",
-        action="store_true",
-        help="按学科输出 exclude_nonsense 报告（report_{subject}_exclude_nonsense.html）",
-    )
-    args = parser.parse_args()
+def _write_markdown_report(
+    run_dir: Path,
+    summary_df: pd.DataFrame,
+    confusions: List[Dict],
+    output_path: Path,
+    title: str,
+) -> None:
+    content = build_markdown(run_dir, summary_df, confusions, title)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(content, encoding="utf-8")
+    print(f"✓ 已写出 Markdown 报告: {output_path}")
 
-    run_dir = Path(args.run_dir)
-    eval_dir = run_dir / "eval_result"
-    metrics_path = eval_dir / "metrics_summary.csv"
-    confusion_dir = eval_dir / "confusion_matrix"
-    merged_path = Path(args.merged) if args.merged else run_dir / "merged_with_labels_1128.csv"
-    output_path = Path(args.output) if args.output else eval_dir / "report.html"
 
-    _require_file(metrics_path, "指标摘要 metrics_summary.csv")
+def _write_html_report(
+    run_dir: Path,
+    metrics_df: pd.DataFrame,
+    confusions: List[Dict],
+    merged_path: Path,
+    output_path: Path,
+    title: str,
+    *,
+    per_subject_exclude: bool,
+) -> None:
     _require_file(merged_path, "合并后的样本 CSV")
-
-    metrics_df = pd.read_csv(metrics_path, encoding="utf-8")
-    confusions = _load_confusions(confusion_dir)
     merged_df = _load_merged(merged_path)
     slots_map = _load_result_slots(run_dir)
-
-    html_str = build_html(run_dir, metrics_df, confusions, merged_df, slots_map, args.title)
+    html_str = build_html(run_dir, metrics_df, confusions, merged_df, slots_map, title)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(html_str, encoding="utf-8")
     print(f"✓ 已写出 HTML 报告: {output_path}")
 
-    if args.per_subject_exclude:
+    if per_subject_exclude:
+        eval_dir = run_dir / "eval_result"
         subjects = sorted([s for s in merged_df["subject"].dropna().unique() if str(s).strip()])
         for subj in subjects:
             sub_metrics = metrics_df[(metrics_df["subject"] == subj) & (metrics_df["group"] == "exclude_nonsense")]
@@ -418,6 +484,73 @@ def main() -> None:
             sub_path = eval_dir / f"report_{subj}_exclude_nonsense.html"
             sub_path.write_text(sub_html, encoding="utf-8")
             print(f"✓ 已写出学科报告: {sub_path}")
+
+
+def _parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="渲染 eval_result 报告（支持 HTML / Markdown / 同时输出）。")
+    parser.add_argument(
+        "--run-dir",
+        default="runs/20251126-151208",
+        help="run 目录，默认 runs/20251126-151208",
+    )
+    parser.add_argument(
+        "--format",
+        choices=["both", "html", "markdown"],
+        default="both",
+        help="输出格式：both=同时输出 HTML/Markdown，html=仅 HTML，markdown=仅 Markdown",
+    )
+    parser.add_argument(
+        "--merged",
+        help="合并后的 CSV 路径，未提供时默认 run_dir/merged_with_labels_1128.csv（仅 html/both 需要）",
+    )
+    parser.add_argument(
+        "--output-html",
+        help="HTML 输出路径，默认 run_dir/eval_result/report.html",
+    )
+    parser.add_argument(
+        "--output-md",
+        help="Markdown 输出路径，默认 run_dir/eval_result/report.md",
+    )
+    parser.add_argument(
+        "--title",
+        default="评估结果",
+        help="报告标题，默认 评估结果",
+    )
+    parser.add_argument(
+        "--per-subject-exclude",
+        action="store_true",
+        help="按学科输出 exclude_nonsense 报告（仅 html/both 有效）",
+    )
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = _parse_args()
+    run_dir = Path(args.run_dir)
+    eval_dir = run_dir / "eval_result"
+    metrics_path = eval_dir / "metrics_summary.csv"
+    confusion_dir = eval_dir / "confusion_matrix"
+
+    _require_file(metrics_path, "指标摘要 metrics_summary.csv")
+    metrics_df = load_metrics_summary(metrics_path)
+    confusions = load_confusions(confusion_dir)
+
+    if args.format in {"both", "markdown"}:
+        output_md = Path(args.output_md) if args.output_md else eval_dir / "report.md"
+        _write_markdown_report(run_dir, metrics_df, confusions, output_md, args.title)
+
+    if args.format in {"both", "html"}:
+        merged_path = Path(args.merged) if args.merged else run_dir / "merged_with_labels_1128.csv"
+        output_html = Path(args.output_html) if args.output_html else eval_dir / "report.html"
+        _write_html_report(
+            run_dir,
+            metrics_df,
+            confusions,
+            merged_path,
+            output_html,
+            args.title,
+            per_subject_exclude=args.per_subject_exclude,
+        )
 
 
 if __name__ == "__main__":

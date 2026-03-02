@@ -1,13 +1,14 @@
-"""Render evaluation results into a simple HTML report."""
+"""渲染 run 目录下的 results 明细报告（HTML）。"""
 
 from __future__ import annotations
 
-import json
-import html
-from pathlib import Path
 import argparse
-import re
+import html
+import json
 import random
+import re
+from pathlib import Path
+
 try:
     import pandas as pd  # type: ignore
 except Exception:  # pragma: no cover - optional
@@ -191,7 +192,7 @@ def render_run(
             if dataset_val:
                 dataset_path = Path(dataset_val)
                 if not dataset_path.is_absolute():
-                    dataset_path = run_dir.parents[1] / dataset_path
+                    dataset_path = Path.cwd() / dataset_path
         except Exception:
             dataset_path = None
 
@@ -205,7 +206,7 @@ def render_run(
     # 若提供 output_path 且仅单学科，则直接写该路径；否则按学科分文件。
     single_subject = len(grouped) == 1
     for subject, sub_rows in grouped.items():
-        html = _build_html(sub_rows, subject)
+        html_text = _build_html(sub_rows, subject)
         if output_path and single_subject:
             out = output_path
         else:
@@ -216,7 +217,7 @@ def render_run(
                 out = output_path.parent / f"{output_path.stem}-{safe}{output_path.suffix or '.html'}"
             else:
                 out = base
-        out.write_text(html, encoding="utf-8")
+        out.write_text(html_text, encoding="utf-8")
         outputs.append(out)
     return outputs[0] if len(outputs) == 1 else outputs
 
@@ -364,10 +365,6 @@ def _css_class(result: str | None) -> str:
     return result
 
 
-def _escape(text: str) -> str:
-    return html.escape(text or "")
-
-
 def _format_value(value) -> str:
     if value is None:
         return ""
@@ -384,7 +381,7 @@ def _format_value(value) -> str:
 
 
 def _parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="渲染评测结果为 HTML")
+    parser = argparse.ArgumentParser(description="渲染 run 结果为 HTML")
     parser.add_argument("run_dir", help="包含 results/*.json 的 run 目录")
     parser.add_argument("--output", help="输出 HTML 路径，默认写到 run_dir/report.html")
     parser.add_argument("--sample-nonsense-cap", type=int, default=40, help="每个学科抽样的最大记录数（按乱涂乱画占比分配，0 或空表示不抽样）")

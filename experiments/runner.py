@@ -11,7 +11,6 @@ from typing import Any, Dict
 import csv
 
 from question_bank.repository import QuestionRepository
-from utils.ai_clients import get_llm_client
 from workflows.slot_grading import evaluate_record as evaluate_record_v1
 from workflows.slot_grading_v2 import evaluate_record as evaluate_record_v2
 

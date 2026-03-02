@@ -19,7 +19,7 @@ uv run python -m scripts.sample_answer_records \
 # ========================================
 # --dataset 必填：评测数据集CSV（建议用抽样后的）
 # --output 必填：输出人工标注CSV
-uv run python -m scripts.process_eval_data.generate_hack_all_wrong_labels \
+uv run python -m data_process.generate_hack_all_wrong_labels \
   --dataset data/sub_questions_hack/sample_for_eval_hack.csv \
   --output data/sub_questions_hack/human_label_all_wrong.csv \
   --on-duplicate drop_keep_first

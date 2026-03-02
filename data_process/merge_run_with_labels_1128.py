@@ -49,7 +49,13 @@ MERGED_COLUMNS = [
 
 def _strip_strings(df: pd.DataFrame) -> pd.DataFrame:
     """去掉字符串字段的首尾空白。"""
-    return df.applymap(lambda x: x.strip() if isinstance(x, str) else x)
+    object_columns = df.select_dtypes(include=["object", "string"]).columns
+    if len(object_columns) == 0:
+        return df
+    df = df.copy()
+    for column in object_columns:
+        df[column] = df[column].map(lambda value: value.strip() if isinstance(value, str) else value)
+    return df
 
 
 def _require_columns(df: pd.DataFrame, required: List[str]) -> None:

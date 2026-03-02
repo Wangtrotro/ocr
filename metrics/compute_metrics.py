@@ -2,7 +2,7 @@
 """基于合并后的数据集计算指标（正确性 + 乱答检测）。
 
 输入示例：
-    python3 metric/compute_metrics.py --merged runs/20251126-151208/merged_with_labels_1128.csv
+    uv run python -m metrics.compute_metrics --merged runs/20251126-151208/merged_with_labels_1128.csv
 输出示例：
     runs/20251126-151208/eval_result/metrics.json
     runs/20251126-151208/eval_result/metrics_summary.csv
@@ -32,7 +32,13 @@ def _require_columns(df: pd.DataFrame, required: List[str]) -> None:
 
 def _strip_strings(df: pd.DataFrame) -> pd.DataFrame:
     """去掉字符串字段的首尾空白。"""
-    return df.applymap(lambda x: x.strip() if isinstance(x, str) else x)
+    object_columns = df.select_dtypes(include=["object", "string"]).columns
+    if len(object_columns) == 0:
+        return df
+    df = df.copy()
+    for column in object_columns:
+        df[column] = df[column].map(lambda value: value.strip() if isinstance(value, str) else value)
+    return df
 
 
 def _normalize_correct_label(series: pd.Series, source: str) -> pd.Series:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""从评测数据集生成“人工标注”文件：全部标为错误。
+"""从评测数据集生成"人工标注"文件：全部标为错误。
 
 用途：
     hack 数据集不走人工标注流程，直接生成与 merge_run_with_labels_1128.py 兼容的 human label CSV。
