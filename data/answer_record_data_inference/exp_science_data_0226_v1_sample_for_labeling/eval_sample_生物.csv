@@ -1,3 +1,25 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:791e45bd8f1ca15ecfadac3dcc13ef8b6110a4b4795b2789660d0fc5a8542edb
-size 3709
+answer_record_id,question_id,subject_name,sub_question_index,space_index,space_content,space_answer_type,题目序号
+192680860,q1j926mru4r27g,生物,0,0,https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_730581af-1487-4c8b-bd05-4b8f39457bb6.webp,板书,1
+192835058,q1ivs172e71nns,生物,0,0,https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_3676d09a-dbd8-4d36-bae3-7d2b44b24ad1.webp,板书,2
+192936886,q1j7nvrv7tgk9a,生物,0,0,https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_64374ce1-9378-4c8a-8f4e-176bd93fdfb3.webp,板书,3
+192949583,q1j926mru4r27g,生物,0,0,https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_fd5b0fa4-2daf-4ce3-b894-5bdfebdaf869.webp,板书,4
+193030721,q1j926mru4r27g,生物,0,0,https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_c6809b0d-aadf-47eb-9a45-1d74f0aac6d7.webp,板书,5
+193048515,q1j926mru4r27g,生物,0,0,https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_25f3b23a-b5d7-4d74-8d4b-6d625aa5e706.webp,板书,6
+193067160,q1j7nvrv7tgk9a,生物,0,0,https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_9c1f21c9-6dbe-4c4c-93bb-159e1ceb6228.webp,板书,7
+193067344,q1j7nvrv7tgk9a,生物,0,0,https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_4d3dca89-6c03-4118-9105-d141eb876598.webp,板书,8
+193075536,q1j926mru4r27g,生物,0,0,https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_b7b9f240-cadd-47e8-a36f-eb4c9de11ce3.webp,板书,9
+193094960,q1ivs172e71nns,生物,0,0,https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_148b3a08-05a6-4591-8696-2eed926073eb.webp,板书,10
+193395489,q1j7nvrv7tgk9a,生物,0,0,https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_f13572e0-dec8-43fd-b48d-50e0f9b78cb6.webp,板书,11
+193434632,q1j926mru4r27g,生物,0,0,https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_52274ccf-2f31-4569-bc7f-7dab4d89a579.webp,板书,12
+193458150,q1j926mru4r27g,生物,0,0,https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_a3af50f9-ce7c-4703-98f8-7ab04a738bac.webp,板书,13
+193829410,q1j7nvrv7tgk9a,生物,0,0,https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_2e50bbba-83e2-41ad-908f-41328c53d7ec.webp,板书,14
+193886839,q1j926mru4r27g,生物,0,0,https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_a781a2f9-cd6f-470a-b3eb-72cc8e3f8163.webp,板书,15
+193887679,q1j926mru4r27g,生物,0,0,https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_0412ad0d-795b-4fab-be8a-286d869dcd54.webp,板书,16
+193903799,q1j926mru4r27g,生物,0,0,https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_3b96378a-7fb5-4379-8be9-6405a49862c7.webp,板书,17
+194350561,q1j926mru4r27g,生物,0,0,https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_ec1cb9d5-7bb2-457f-821e-6816b3451f89.webp,板书,18
+194623558,q1j926mru4r27g,生物,0,0,https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_f9f00f23-e5ff-40c1-a38e-ee8f6526db21.webp,板书,19
+194629401,q1j926mru4r27g,生物,0,0,https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_1f859eca-9369-49b1-8ffa-1a3ff5ac4181.webp,板书,20
+195184816,q1j926mru4r27g,生物,0,0,https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_c9e937ee-a0da-4f9a-b2cd-13d202c247d5.webp,板书,21
+195325281,q1j7nvrv7tgk9a,生物,0,0,https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_ef149a1d-0eb8-4c45-bf8f-df79fc5b3dcb.webp,板书,22
+195397863,q1ivs172e71nns,生物,0,0,https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_d798e0c2-05c5-4714-9dd1-5412f8741de6.webp,板书,23
+199759543,q1j7nvrv7tgk9a,生物,0,0,https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_13e10006-bbee-4dbe-81c9-1b30a928cbf2.webp,板书,24

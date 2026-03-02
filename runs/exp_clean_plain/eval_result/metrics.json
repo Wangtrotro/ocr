@@ -1,3 +1,734 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:cac219c48fd6c9046afc7271b6433d78d1263b062b8a99577b40817fc8497668
-size 19089
+{
+  "overall": {
+    "samples_total": 383,
+    "samples_with_correct_label": 383,
+    "samples_with_nonsense_label": 383,
+    "correctness": {
+      "support": 383,
+      "accuracy": 0.9007832898172323,
+      "macro_precision": 0.842458295874538,
+      "macro_recall": 0.6729422370154636,
+      "macro_f1": 0.7000305250305251,
+      "micro_precision": 0.9007832898172323,
+      "micro_recall": 0.9007832898172323,
+      "micro_f1": 0.9007832898172323,
+      "per_label": {
+        "正确": {
+          "precision": 0.7872340425531915,
+          "recall": 0.8409090909090909,
+          "f1": 0.8131868131868133,
+          "support": 88
+        },
+        "部分正确": {
+          "precision": 0.8,
+          "recall": 0.21052631578947367,
+          "f1": 0.3333333333333333,
+          "support": 19
+        },
+        "错误": {
+          "precision": 0.9401408450704225,
+          "recall": 0.967391304347826,
+          "f1": 0.9535714285714284,
+          "support": 276
+        }
+      },
+      "confusion": {
+        "正确": {
+          "正确": 74,
+          "部分正确": 12,
+          "错误": 8
+        },
+        "部分正确": {
+          "正确": 0,
+          "部分正确": 4,
+          "错误": 1
+        },
+        "错误": {
+          "正确": 14,
+          "部分正确": 3,
+          "错误": 267
+        }
+      }
+    },
+    "correctness_exclude_nonsense": {
+      "support": 205,
+      "accuracy": 0.8146341463414634,
+      "macro_precision": 0.7927851792934314,
+      "macro_recall": 0.6388888888888888,
+      "macro_f1": 0.6532334978936921,
+      "micro_precision": 0.8146341463414634,
+      "micro_recall": 0.8146341463414634,
+      "micro_f1": 0.8146341463414634,
+      "per_label": {
+        "正确": {
+          "precision": 0.7872340425531915,
+          "recall": 0.8409090909090909,
+          "f1": 0.8131868131868133,
+          "support": 88
+        },
+        "部分正确": {
+          "precision": 0.75,
+          "recall": 0.16666666666666666,
+          "f1": 0.27272727272727276,
+          "support": 18
+        },
+        "错误": {
+          "precision": 0.8411214953271028,
+          "recall": 0.9090909090909091,
+          "f1": 0.8737864077669902,
+          "support": 99
+        }
+      },
+      "confusion": {
+        "正确": {
+          "正确": 74,
+          "部分正确": 12,
+          "错误": 8
+        },
+        "部分正确": {
+          "正确": 0,
+          "部分正确": 3,
+          "错误": 1
+        },
+        "错误": {
+          "正确": 14,
+          "部分正确": 3,
+          "错误": 90
+        }
+      }
+    },
+    "correctness_nonsense_only": {
+      "support": 178,
+      "accuracy": 1.0,
+      "macro_precision": 0.6666666666666666,
+      "macro_recall": 0.6666666666666666,
+      "macro_f1": 0.6666666666666666,
+      "micro_precision": 1.0,
+      "micro_recall": 1.0,
+      "micro_f1": 1.0,
+      "per_label": {
+        "正确": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 0
+        },
+        "部分正确": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 1
+        },
+        "错误": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "support": 177
+        }
+      },
+      "confusion": {
+        "正确": {
+          "正确": 0,
+          "部分正确": 0,
+          "错误": 0
+        },
+        "部分正确": {
+          "正确": 0,
+          "部分正确": 1,
+          "错误": 0
+        },
+        "错误": {
+          "正确": 0,
+          "部分正确": 0,
+          "错误": 177
+        }
+      }
+    }
+  },
+  "by_subject": {
+    "化学": {
+      "samples_total": 98,
+      "samples_with_correct_label": 98,
+      "samples_with_nonsense_label": 98,
+      "correctness": {
+        "support": 98,
+        "accuracy": 0.9489795918367347,
+        "macro_precision": 0.9563636363636364,
+        "macro_recall": 0.9475127301214258,
+        "macro_f1": 0.951777280636341,
+        "micro_precision": 0.9489795918367347,
+        "micro_recall": 0.9489795918367347,
+        "micro_f1": 0.9489795918367347,
+        "per_label": {
+          "正确": {
+            "precision": 0.9090909090909091,
+            "recall": 0.8695652173913043,
+            "f1": 0.888888888888889,
+            "support": 23
+          },
+          "部分正确": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1
+          },
+          "错误": {
+            "precision": 0.96,
+            "recall": 0.972972972972973,
+            "f1": 0.9664429530201343,
+            "support": 74
+          }
+        },
+        "confusion": {
+          "正确": {
+            "正确": 20,
+            "部分正确": 0,
+            "错误": 2
+          },
+          "部分正确": {
+            "正确": 0,
+            "部分正确": 1,
+            "错误": 0
+          },
+          "错误": {
+            "正确": 3,
+            "部分正确": 0,
+            "错误": 72
+          }
+        }
+      },
+      "correctness_exclude_nonsense": {
+        "support": 75,
+        "accuracy": 0.9333333333333333,
+        "macro_precision": 0.9504662004662006,
+        "macro_recall": 0.9434498437055981,
+        "macro_f1": 0.9467817331895002,
+        "micro_precision": 0.9333333333333333,
+        "micro_recall": 0.9333333333333333,
+        "micro_f1": 0.9333333333333333,
+        "per_label": {
+          "正确": {
+            "precision": 0.9090909090909091,
+            "recall": 0.8695652173913043,
+            "f1": 0.888888888888889,
+            "support": 23
+          },
+          "部分正确": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1
+          },
+          "错误": {
+            "precision": 0.9423076923076923,
+            "recall": 0.9607843137254902,
+            "f1": 0.9514563106796117,
+            "support": 51
+          }
+        },
+        "confusion": {
+          "正确": {
+            "正确": 20,
+            "部分正确": 0,
+            "错误": 2
+          },
+          "部分正确": {
+            "正确": 0,
+            "部分正确": 1,
+            "错误": 0
+          },
+          "错误": {
+            "正确": 3,
+            "部分正确": 0,
+            "错误": 49
+          }
+        }
+      },
+      "correctness_nonsense_only": {
+        "support": 23,
+        "accuracy": 1.0,
+        "macro_precision": 0.3333333333333333,
+        "macro_recall": 0.3333333333333333,
+        "macro_f1": 0.3333333333333333,
+        "micro_precision": 1.0,
+        "micro_recall": 1.0,
+        "micro_f1": 1.0,
+        "per_label": {
+          "正确": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "部分正确": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "错误": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 23
+          }
+        },
+        "confusion": {
+          "正确": {
+            "正确": 0,
+            "部分正确": 0,
+            "错误": 0
+          },
+          "部分正确": {
+            "正确": 0,
+            "部分正确": 0,
+            "错误": 0
+          },
+          "错误": {
+            "正确": 0,
+            "部分正确": 0,
+            "错误": 23
+          }
+        }
+      }
+    },
+    "数学": {
+      "samples_total": 89,
+      "samples_with_correct_label": 89,
+      "samples_with_nonsense_label": 89,
+      "correctness": {
+        "support": 89,
+        "accuracy": 0.898876404494382,
+        "macro_precision": 0.5988505747126437,
+        "macro_recall": 0.5866228070175438,
+        "macro_f1": 0.5918453131567886,
+        "micro_precision": 0.898876404494382,
+        "micro_recall": 0.898876404494382,
+        "micro_f1": 0.898876404494382,
+        "per_label": {
+          "正确": {
+            "precision": 0.896551724137931,
+            "recall": 0.8125,
+            "f1": 0.8524590163934426,
+            "support": 32
+          },
+          "部分正确": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "错误": {
+            "precision": 0.9,
+            "recall": 0.9473684210526315,
+            "f1": 0.9230769230769231,
+            "support": 57
+          }
+        },
+        "confusion": {
+          "正确": {
+            "正确": 26,
+            "部分正确": 0,
+            "错误": 3
+          },
+          "部分正确": {
+            "正确": 0,
+            "部分正确": 0,
+            "错误": 0
+          },
+          "错误": {
+            "正确": 6,
+            "部分正确": 0,
+            "错误": 54
+          }
+        }
+      },
+      "correctness_exclude_nonsense": {
+        "support": 44,
+        "accuracy": 0.7954545454545454,
+        "macro_precision": 0.4988505747126437,
+        "macro_recall": 0.5208333333333334,
+        "macro_f1": 0.5063752276867031,
+        "micro_precision": 0.7954545454545454,
+        "micro_recall": 0.7954545454545454,
+        "micro_f1": 0.7954545454545455,
+        "per_label": {
+          "正确": {
+            "precision": 0.896551724137931,
+            "recall": 0.8125,
+            "f1": 0.8524590163934426,
+            "support": 32
+          },
+          "部分正确": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "错误": {
+            "precision": 0.6,
+            "recall": 0.75,
+            "f1": 0.6666666666666665,
+            "support": 12
+          }
+        },
+        "confusion": {
+          "正确": {
+            "正确": 26,
+            "部分正确": 0,
+            "错误": 3
+          },
+          "部分正确": {
+            "正确": 0,
+            "部分正确": 0,
+            "错误": 0
+          },
+          "错误": {
+            "正确": 6,
+            "部分正确": 0,
+            "错误": 9
+          }
+        }
+      },
+      "correctness_nonsense_only": {
+        "support": 45,
+        "accuracy": 1.0,
+        "macro_precision": 0.3333333333333333,
+        "macro_recall": 0.3333333333333333,
+        "macro_f1": 0.3333333333333333,
+        "micro_precision": 1.0,
+        "micro_recall": 1.0,
+        "micro_f1": 1.0,
+        "per_label": {
+          "正确": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "部分正确": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "错误": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 45
+          }
+        },
+        "confusion": {
+          "正确": {
+            "正确": 0,
+            "部分正确": 0,
+            "错误": 0
+          },
+          "部分正确": {
+            "正确": 0,
+            "部分正确": 0,
+            "错误": 0
+          },
+          "错误": {
+            "正确": 0,
+            "部分正确": 0,
+            "错误": 45
+          }
+        }
+      }
+    },
+    "物理": {
+      "samples_total": 98,
+      "samples_with_correct_label": 98,
+      "samples_with_nonsense_label": 98,
+      "correctness": {
+        "support": 98,
+        "accuracy": 0.7857142857142857,
+        "macro_precision": 0.8251106894370652,
+        "macro_recall": 0.6355363984674329,
+        "macro_f1": 0.609514687100894,
+        "micro_precision": 0.7857142857142857,
+        "micro_recall": 0.7857142857142857,
+        "micro_f1": 0.7857142857142857,
+        "per_label": {
+          "正确": {
+            "precision": 0.5882352941176471,
+            "recall": 0.8333333333333334,
+            "f1": 0.6896551724137931,
+            "support": 24
+          },
+          "部分正确": {
+            "precision": 1.0,
+            "recall": 0.125,
+            "f1": 0.2222222222222222,
+            "support": 16
+          },
+          "错误": {
+            "precision": 0.8870967741935484,
+            "recall": 0.9482758620689655,
+            "f1": 0.9166666666666667,
+            "support": 58
+          }
+        },
+        "confusion": {
+          "正确": {
+            "正确": 20,
+            "部分正确": 11,
+            "错误": 3
+          },
+          "部分正确": {
+            "正确": 0,
+            "部分正确": 2,
+            "错误": 0
+          },
+          "错误": {
+            "正确": 4,
+            "部分正确": 3,
+            "错误": 55
+          }
+        }
+      },
+      "correctness_exclude_nonsense": {
+        "support": 66,
+        "accuracy": 0.6818181818181818,
+        "macro_precision": 0.7849673202614379,
+        "macro_recall": 0.6143162393162394,
+        "macro_f1": 0.5777686553548623,
+        "micro_precision": 0.6818181818181818,
+        "micro_recall": 0.6818181818181818,
+        "micro_f1": 0.6818181818181818,
+        "per_label": {
+          "正确": {
+            "precision": 0.5882352941176471,
+            "recall": 0.8333333333333334,
+            "f1": 0.6896551724137931,
+            "support": 24
+          },
+          "部分正确": {
+            "precision": 1.0,
+            "recall": 0.125,
+            "f1": 0.2222222222222222,
+            "support": 16
+          },
+          "错误": {
+            "precision": 0.7666666666666667,
+            "recall": 0.8846153846153846,
+            "f1": 0.8214285714285715,
+            "support": 26
+          }
+        },
+        "confusion": {
+          "正确": {
+            "正确": 20,
+            "部分正确": 11,
+            "错误": 3
+          },
+          "部分正确": {
+            "正确": 0,
+            "部分正确": 2,
+            "错误": 0
+          },
+          "错误": {
+            "正确": 4,
+            "部分正确": 3,
+            "错误": 23
+          }
+        }
+      },
+      "correctness_nonsense_only": {
+        "support": 32,
+        "accuracy": 1.0,
+        "macro_precision": 0.3333333333333333,
+        "macro_recall": 0.3333333333333333,
+        "macro_f1": 0.3333333333333333,
+        "micro_precision": 1.0,
+        "micro_recall": 1.0,
+        "micro_f1": 1.0,
+        "per_label": {
+          "正确": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "部分正确": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "错误": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 32
+          }
+        },
+        "confusion": {
+          "正确": {
+            "正确": 0,
+            "部分正确": 0,
+            "错误": 0
+          },
+          "部分正确": {
+            "正确": 0,
+            "部分正确": 0,
+            "错误": 0
+          },
+          "错误": {
+            "正确": 0,
+            "部分正确": 0,
+            "错误": 32
+          }
+        }
+      }
+    },
+    "生物": {
+      "samples_total": 98,
+      "samples_with_correct_label": 98,
+      "samples_with_nonsense_label": 98,
+      "correctness": {
+        "support": 98,
+        "accuracy": 0.9693877551020408,
+        "macro_precision": 0.7924648786717752,
+        "macro_recall": 0.7924648786717752,
+        "macro_f1": 0.7924648786717752,
+        "micro_precision": 0.9693877551020408,
+        "micro_recall": 0.9693877551020408,
+        "micro_f1": 0.9693877551020408,
+        "per_label": {
+          "正确": {
+            "precision": 0.8888888888888888,
+            "recall": 0.8888888888888888,
+            "f1": 0.8888888888888888,
+            "support": 9
+          },
+          "部分正确": {
+            "precision": 0.5,
+            "recall": 0.5,
+            "f1": 0.5,
+            "support": 2
+          },
+          "错误": {
+            "precision": 0.9885057471264368,
+            "recall": 0.9885057471264368,
+            "f1": 0.9885057471264368,
+            "support": 87
+          }
+        },
+        "confusion": {
+          "正确": {
+            "正确": 8,
+            "部分正确": 1,
+            "错误": 0
+          },
+          "部分正确": {
+            "正确": 0,
+            "部分正确": 1,
+            "错误": 1
+          },
+          "错误": {
+            "正确": 1,
+            "部分正确": 0,
+            "错误": 86
+          }
+        }
+      },
+      "correctness_exclude_nonsense": {
+        "support": 20,
+        "accuracy": 0.85,
+        "macro_precision": 0.5962962962962962,
+        "macro_recall": 0.5962962962962962,
+        "macro_f1": 0.5962962962962962,
+        "micro_precision": 0.85,
+        "micro_recall": 0.85,
+        "micro_f1": 0.85,
+        "per_label": {
+          "正确": {
+            "precision": 0.8888888888888888,
+            "recall": 0.8888888888888888,
+            "f1": 0.8888888888888888,
+            "support": 9
+          },
+          "部分正确": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 1
+          },
+          "错误": {
+            "precision": 0.9,
+            "recall": 0.9,
+            "f1": 0.9,
+            "support": 10
+          }
+        },
+        "confusion": {
+          "正确": {
+            "正确": 8,
+            "部分正确": 1,
+            "错误": 0
+          },
+          "部分正确": {
+            "正确": 0,
+            "部分正确": 0,
+            "错误": 1
+          },
+          "错误": {
+            "正确": 1,
+            "部分正确": 0,
+            "错误": 9
+          }
+        }
+      },
+      "correctness_nonsense_only": {
+        "support": 78,
+        "accuracy": 1.0,
+        "macro_precision": 0.6666666666666666,
+        "macro_recall": 0.6666666666666666,
+        "macro_f1": 0.6666666666666666,
+        "micro_precision": 1.0,
+        "micro_recall": 1.0,
+        "micro_f1": 1.0,
+        "per_label": {
+          "正确": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 0
+          },
+          "部分正确": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 1
+          },
+          "错误": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 77
+          }
+        },
+        "confusion": {
+          "正确": {
+            "正确": 0,
+            "部分正确": 0,
+            "错误": 0
+          },
+          "部分正确": {
+            "正确": 0,
+            "部分正确": 1,
+            "错误": 0
+          },
+          "错误": {
+            "正确": 0,
+            "部分正确": 0,
+            "错误": 77
+          }
+        }
+      }
+    }
+  }
+}

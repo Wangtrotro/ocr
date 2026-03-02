@@ -1,3 +1,4 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:2cef2deed10e57ee1ab50d5e2ce9cb90631a3c248bdf00904f2c19ea211b616a
-size 103
+#!/usr/bin/env bash
+set -euo pipefail
+
+bash "runs/exp_keephtml_whiteboard_v1/scripts/eval.sh" "${1:-}"

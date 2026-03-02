@@ -1,3 +1,776 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:6bf3d1990a15b6e84237a3e9379826feab13896cd61aac2fb343f02d7a2bc17d
-size 135597
+
+    <!DOCTYPE html>
+    <html lang='zh-CN'>
+    <head>
+        <meta charset='UTF-8'>
+        <title>生物AI批改结果</title>
+        <style>
+    body { font-family: -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; background:#f5f5f5; margin:0; padding:20px; }
+    .container { max-width: 1100px; margin: auto; }
+    .question-card { background:white; border-radius:8px; padding:16px; margin-bottom:16px; box-shadow:0 2px 4px rgba(0,0,0,0.1); }
+    .question-card.correct { border-left:4px solid #4caf50; }
+    .question-card.错误 { border-left:4px solid #f44336; }
+    .question-card.部分正确 { border-left:4px solid #ff9800; }
+    .header { display:flex; justify-content:space-between; }
+    .meta-line { display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+    .qid { font-weight:bold; color:#1976d2; }
+    .meta { color:#666; font-size:13px; }
+    .badge { font-weight:bold; }
+    pre { background:#fafafa; padding:12px; border-radius:6px; overflow:auto; white-space:pre-wrap; }
+    .section { font-weight:600; margin-top:12px; }
+    .rich { background:#fafafa; padding:12px; border-radius:6px; }
+    .rich p { display:inline; margin:0; }
+    .slot-grid { display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap:8px; }
+    .slot-card { border:1px solid #e0e0e0; border-left:4px solid #ccc; border-radius:6px; padding:10px; background:#fff; }
+    .slot-card.correct { border-left-color:#4caf50; }
+    .slot-card.错误 { border-left-color:#f44336; }
+    .slot-card.部分正确 { border-left-color:#ff9800; }
+    .slot-header { display:flex; justify-content:space-between; font-weight:600; margin-bottom:6px; }
+    .kv-row { display:flex; gap:8px; margin:4px 0; }
+    .kv-row span { width:80px; color:#555; flex-shrink:0; }
+    .kv-row meta { color:#999; font-size:12px; }
+    .kv-row div { flex:1; }
+    a { color:#1976d2; }
+    img { max-width:33%; height:auto; cursor: zoom-in; background:#fff; padding:4px; border-radius:4px; box-sizing:border-box; }
+    .preview-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.7); display:none; align-items:center; justify-content:center; z-index:9999; }
+    .preview-overlay.active { display:flex; }
+    .preview-overlay img { max-width:90vw; max-height:90vh; border-radius:6px; box-shadow:0 6px 24px rgba(0,0,0,0.5); cursor: zoom-out; background:#fff; padding:8px; box-sizing:border-box; }
+    details summary { cursor:pointer; color:#1976d2; }
+    .reasoning-full { white-space:pre-wrap; padding-top:4px; color:#333; font-size:13px; }
+    .blank-highlight { color:#d32f2f; font-weight:600; }
+    </style>
+        <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: { fontCache: 'global' }
+        };
+        </script>
+        <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+        <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    </head>
+    <body>
+        <div class='container'>
+            <h1>生物AI批改结果</h1>
+            
+        <div class='question-card'>
+            <div class='header'>
+                <div class='meta-line'>
+                    <span class='qid'>第1题-q1j926mru4r27g-192680860</span>
+                </div>
+            </div>
+            <div class='section'>题干</div>
+            <div class='rich'><br>1. <p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">生物多样性包括遗传多样性、物种多样性和生态系统多样性三个层次。下列有关生物多样性的描述及其所属层次相符的是（   ）</p><table style="min-width: 75px;"><colgroup><col style="min-width: 25px;"><col style="min-width: 25px;"><col style="min-width: 25px;"></colgroup><tbody><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>选项</strong></p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>生物多样性的相关描述</strong></p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>层次</strong></p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{A}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">班上同学中，有人有耳垂，有人无耳垂</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">遗传多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{B}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">鱼缸中不同颜色的玛丽鱼</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">物种多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{C}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">一片森林中有乔木、灌木、草本等</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">生态系统多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{D}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">海洋中既有\(30\ \mathrm{m}\)长的蓝鲸，也有\(30\ \mathrm{cm}\)长的瓦吉塔鲸鱼等</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">遗传多样性</p></td></tr></tbody></table><span class='blank-highlight'>【作答区域0】</span></div>
+            <div class='section'>作答结果</div>
+            <div class='slot-grid'>
+                
+                <div class='slot-card 错误'>
+                    <div class='slot-header'>
+                        <div>【作答区域0】·子题0·空0</div>
+                    </div>
+                    <div class='kv-row'><span>学生作答</span><div><img src='https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_730581af-1487-4c8b-bd05-4b8f39457bb6.webp' class='previewable' /></div></div>
+                    <div class='kv-row'><span>参考答案</span><div><span class='math'>\(\mathrm{A}\)</span></div></div>
+                    <div class='kv-row'><span>模型输出</span><div>错误</div></div>
+                    <div class='kv-row'><span>乱涂乱画</span><div>乱涂乱画</div></div>
+                    
+                    
+                    <div class='kv-row meta'><span>耗时</span><div>4.399</div></div>
+                </div>
+                
+            </div>
+            <div class='section'>题目解析</div>
+            <div class='rich'><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">班上同学中，有人有耳垂，有人无耳垂，说明基因型不同，这是遗传多样性的表现，\(\mathrm{A}\)正确；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">鱼缸中不同颜色的玛丽鱼，说明基因型不同，这是遗传多样性的表现，\(\mathrm{B}\)错误；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">一片森林中的乔木、灌木、草本等包括了多种生物，这是物种多样性层次，\(\mathrm{C}\)错误；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">海洋中\(30\ \mathrm{m}\)长的蓝鲸和\(30\ \mathrm{cm}\)长的瓦吉塔鲸鱼是不同的物种，为物种多样性层次，\(\mathrm{D}\)错误。</p></div>
+        </div>
+        
+        <div class='question-card'>
+            <div class='header'>
+                <div class='meta-line'>
+                    <span class='qid'>第2题-q1ivs172e71nns-192835058</span>
+                </div>
+            </div>
+            <div class='section'>题干</div>
+            <div class='rich'><br>1. <p class="tiptap-paragraph" style="text-align: left" preservewhitespace="full">细胞内的大分子具有重要的功能，请参照表中内容完成下表。<br><img src="https://static.xiaoluxue.cn/algo/question_parse/pdf_parse/image/qad557fbd_700411086_0_20250711_014146.png" alt="index=0" width="434" height="394"></p><span class='blank-highlight'>【作答区域0】</span></div>
+            <div class='section'>作答结果</div>
+            <div class='slot-grid'>
+                
+                <div class='slot-card 部分正确'>
+                    <div class='slot-header'>
+                        <div>【作答区域0】·子题0·空0</div>
+                    </div>
+                    <div class='kv-row'><span>学生作答</span><div><img src='https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_3676d09a-dbd8-4d36-bae3-7d2b44b24ad1.webp' class='previewable' /></div></div>
+                    <div class='kv-row'><span>参考答案</span><div><span class='math'>（1）植物细胞内的储能物质<br/>（2）$\mathrm{C}$、$\mathrm{H}$、$\mathrm{O}$<br/>（3）纤维素<br/>（4）葡萄糖<br/>（5）储存遗传信息<br/>（6）$\mathrm{C}$、$\mathrm{H}$、$\mathrm{O}$、$\mathrm{N}$、$\mathrm{P}$<br/>（7）氨基酸<br/>（8）血红蛋白能运输氧气</span></div></div>
+                    <div class='kv-row'><span>模型输出</span><div>部分正确</div></div>
+                    <div class='kv-row'><span>乱涂乱画</span><div>正常</div></div>
+                    
+                    
+                    <div class='kv-row meta'><span>耗时</span><div>4.177</div></div>
+                </div>
+                
+            </div>
+            <div class='section'>题目解析</div>
+            <div class='rich'><p class="tiptap-paragraph" style="text-align: left" preservewhitespace="full">糖类分为单糖、二糖和多糖，二糖包括麦芽糖、蔗糖、乳糖，麦芽糖是由\(2\)分子葡萄糖形成的，蔗糖是由 \(1\)分子葡萄糖和\(1\)分子果糖形成的，乳糖是由\(1\)分子葡萄糖和\(1\)分子半乳糖形成的；多糖包括淀粉、纤维素和糖原，淀粉是植物细胞的储能物质，糖原是动物细胞的储能物质，纤维素是植物细胞壁的组成成分；<br>多糖、蛋白质、核酸等都是生物大分子，都是由许多基本的组成单位连接而成的，这些基本单位称为单体。这些生物大分子又称为单体的多聚体，每一个单体都以若干个相连的碳原子构成的碳链为基本骨架，由许多单体连接成的多聚体，也是由碳原子构成的碳链作为基本骨架。<br>（1）淀粉是植物细胞中的储能物质，其基本组成单位是葡萄糖，组成元素只有$\mathrm{C}$、$\mathrm{H}$、$\mathrm{O}$；<br>（2）植物细胞中的另一种多糖是纤维素，是植物细胞壁的主要成分之一，其基本组成单位也是葡萄糖。<br>（3）\(\mathrm{DNA}\)是细胞中的遗传物质，其中储存着遗传信息，其组成元素为$\mathrm{C}$、$\mathrm{H}$、$\mathrm{O}$、$\mathrm{N}$、$\mathrm{P}$，其基本组成单位是脱氧核苷酸。<br>（4）蛋白质是生物体生命活动的主要承担者，具有多种功能，如运输、免疫、调节、催化等，其基本组成单位是氨基酸。如血红蛋白运输氧气显示的是蛋白质的运输功能。</p></div>
+        </div>
+        
+        <div class='question-card'>
+            <div class='header'>
+                <div class='meta-line'>
+                    <span class='qid'>第3题-q1j7nvrv7tgk9a-192936886</span>
+                </div>
+            </div>
+            <div class='section'>题干</div>
+            <div class='rich'><br>1. <p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgb(31, 35, 41);">“四位一体”（人居-种植-养殖-沼气）生态农业是我国北方典型的生态农业模式，它以沼气为纽带，将养猪、养鸭、种植农作物、养蘑菇、沼气工程等多个生产过程有机地结合起来，成为一种高效良性的循环，生态效益得到了良性发展。如图是该系统物质循环的示意图，请分析回答下列问题：</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgb(31, 35, 41);">&nbsp;&nbsp;</span><img src="https://static.xiaoluxue.cn/question/content-attach/d65fd230-a28e-4e3d-94fc-7358efe145f6.png"></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgb(31, 35, 41);">（1）生态工程建设的目的就是遵循</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);"> 规律，充分发挥资源的生产潜力，防止环境污染，达到经济效益和生态效益的同步发展。与传统工程相比，生态工程是一类</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);">、</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);">、</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);">的工程体系。</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgb(31, 35, 41);">（2）该生态系统中的生产者主要是 </span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);"> 。该生态农业模式的建立要考虑环境承载力，处理好生物与环境的协调与平衡，这体现了生态工程的</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);"> 原理。该生态农业模式的建立不但要考虑到自然生态系统的规律，还要考虑到经济与社会等系统的影响力，这体现了生态工程的</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);"> 原理。</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgb(31, 35, 41);">（3）这种生产模式对环境的污染小，因为生产一种产品时产生的有机废物变成了生产另一种产品的原料。与普通的农业生态系统相比，“四位一体”生态农业具有更大的产出投入比的原因主要是</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);"> 。</span></p><span class='blank-highlight'>【作答区域0】</span></div>
+            <div class='section'>作答结果</div>
+            <div class='slot-grid'>
+                
+                <div class='slot-card 错误'>
+                    <div class='slot-header'>
+                        <div>【作答区域0】·子题0·空0</div>
+                    </div>
+                    <div class='kv-row'><span>学生作答</span><div><img src='https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_64374ce1-9378-4c8a-8f4e-176bd93fdfb3.webp' class='previewable' /></div></div>
+                    <div class='kv-row'><span>参考答案</span><div>&lt;p class=&quot;tiptap-paragraph&quot; preservewhitespace=&quot;full&quot; style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;color: rgba(0, 0, 0, 0.85);&quot;&gt;（1）生态学；少消耗、多效益、可持续&lt;/span&gt;&lt;/p&gt;&lt;p class=&quot;tiptap-paragraph&quot; preservewhitespace=&quot;full&quot; style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;color: rgba(0, 0, 0, 0.85);&quot;&gt;（2）农作物；协调；整体&lt;/span&gt;&lt;/p&gt;&lt;p class=&quot;tiptap-paragraph&quot; preservewhitespace=&quot;full&quot; style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;color: rgba(0, 0, 0, 0.85);&quot;&gt;（3）秸秆、人畜粪便中的能量被多级利用&lt;/span&gt;&lt;/p&gt;</div></div>
+                    <div class='kv-row'><span>模型输出</span><div>错误</div></div>
+                    <div class='kv-row'><span>乱涂乱画</span><div>乱涂乱画</div></div>
+                    
+                    
+                    <div class='kv-row meta'><span>耗时</span><div>4.193</div></div>
+                </div>
+                
+            </div>
+            <div class='section'>题目解析</div>
+            <div class='rich'><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgba(0, 0, 0, 0.85);">生态工程以生态系统的自我组织、自我调节为基础，遵循着自生（通过有效选择生物组分并合理布设，有助于生态系统维持自生能力）、循环（在生态工程中促进系统的物质迁移与转化，既保证各个环节的物质迁移顺畅，也保证主要物质或元素的转化率较高）、协调（处理好生物与环境、生物与生物的协调与平衡，需要考虑环境容纳量）、整体（进行生态工程建设时，不仅要考虑自然生态系统的规律，更要考虑经济和社会等系统的影响力）等生态学基本原理。</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">（1）生态工程建设的目的是遵循自然界生态学的规律，充分发挥资源的生产潜力，防止环境污染，达到经济效益和生态效益的同步发展。与传统工程相比较，生态工程是一类少消耗、多效益、可持续的工程体系。</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">（2）该生态系统中的生产者主要是种植的农作物。协调原理的含义是处理好生物与环境、生物与生物的协调与平衡，需要考虑环境容纳量。整体原理的含义是进行生态工程建设时，不仅要考虑自然生态系统的规律，更要考虑经济和社会等系统的影响力。</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">（3）与普通的农业生态系统相比，“四位一体” 生态农业充分利用了秸秆、人畜粪便等废弃物中的能量，因此具有更大的产出投入比。</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgba(0, 0, 0, 0.85);">故答案为：（1）生态学；少消耗、多效益、可持续</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgba(0, 0, 0, 0.85);">（2）农作物；协调；整体</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgba(0, 0, 0, 0.85);">（3）秸秆、人畜粪便中的能量被多级利用</span></p></div>
+        </div>
+        
+        <div class='question-card'>
+            <div class='header'>
+                <div class='meta-line'>
+                    <span class='qid'>第4题-q1j926mru4r27g-192949583</span>
+                </div>
+            </div>
+            <div class='section'>题干</div>
+            <div class='rich'><br>1. <p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">生物多样性包括遗传多样性、物种多样性和生态系统多样性三个层次。下列有关生物多样性的描述及其所属层次相符的是（   ）</p><table style="min-width: 75px;"><colgroup><col style="min-width: 25px;"><col style="min-width: 25px;"><col style="min-width: 25px;"></colgroup><tbody><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>选项</strong></p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>生物多样性的相关描述</strong></p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>层次</strong></p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{A}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">班上同学中，有人有耳垂，有人无耳垂</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">遗传多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{B}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">鱼缸中不同颜色的玛丽鱼</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">物种多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{C}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">一片森林中有乔木、灌木、草本等</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">生态系统多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{D}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">海洋中既有\(30\ \mathrm{m}\)长的蓝鲸，也有\(30\ \mathrm{cm}\)长的瓦吉塔鲸鱼等</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">遗传多样性</p></td></tr></tbody></table><span class='blank-highlight'>【作答区域0】</span></div>
+            <div class='section'>作答结果</div>
+            <div class='slot-grid'>
+                
+                <div class='slot-card 错误'>
+                    <div class='slot-header'>
+                        <div>【作答区域0】·子题0·空0</div>
+                    </div>
+                    <div class='kv-row'><span>学生作答</span><div><img src='https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_fd5b0fa4-2daf-4ce3-b894-5bdfebdaf869.webp' class='previewable' /></div></div>
+                    <div class='kv-row'><span>参考答案</span><div><span class='math'>\(\mathrm{A}\)</span></div></div>
+                    <div class='kv-row'><span>模型输出</span><div>错误</div></div>
+                    <div class='kv-row'><span>乱涂乱画</span><div>乱涂乱画</div></div>
+                    
+                    
+                    <div class='kv-row meta'><span>耗时</span><div>6.357</div></div>
+                </div>
+                
+            </div>
+            <div class='section'>题目解析</div>
+            <div class='rich'><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">班上同学中，有人有耳垂，有人无耳垂，说明基因型不同，这是遗传多样性的表现，\(\mathrm{A}\)正确；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">鱼缸中不同颜色的玛丽鱼，说明基因型不同，这是遗传多样性的表现，\(\mathrm{B}\)错误；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">一片森林中的乔木、灌木、草本等包括了多种生物，这是物种多样性层次，\(\mathrm{C}\)错误；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">海洋中\(30\ \mathrm{m}\)长的蓝鲸和\(30\ \mathrm{cm}\)长的瓦吉塔鲸鱼是不同的物种，为物种多样性层次，\(\mathrm{D}\)错误。</p></div>
+        </div>
+        
+        <div class='question-card'>
+            <div class='header'>
+                <div class='meta-line'>
+                    <span class='qid'>第5题-q1j926mru4r27g-193030721</span>
+                </div>
+            </div>
+            <div class='section'>题干</div>
+            <div class='rich'><br>1. <p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">生物多样性包括遗传多样性、物种多样性和生态系统多样性三个层次。下列有关生物多样性的描述及其所属层次相符的是（   ）</p><table style="min-width: 75px;"><colgroup><col style="min-width: 25px;"><col style="min-width: 25px;"><col style="min-width: 25px;"></colgroup><tbody><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>选项</strong></p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>生物多样性的相关描述</strong></p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>层次</strong></p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{A}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">班上同学中，有人有耳垂，有人无耳垂</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">遗传多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{B}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">鱼缸中不同颜色的玛丽鱼</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">物种多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{C}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">一片森林中有乔木、灌木、草本等</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">生态系统多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{D}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">海洋中既有\(30\ \mathrm{m}\)长的蓝鲸，也有\(30\ \mathrm{cm}\)长的瓦吉塔鲸鱼等</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">遗传多样性</p></td></tr></tbody></table><span class='blank-highlight'>【作答区域0】</span></div>
+            <div class='section'>作答结果</div>
+            <div class='slot-grid'>
+                
+                <div class='slot-card 正确'>
+                    <div class='slot-header'>
+                        <div>【作答区域0】·子题0·空0</div>
+                    </div>
+                    <div class='kv-row'><span>学生作答</span><div><img src='https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_c6809b0d-aadf-47eb-9a45-1d74f0aac6d7.webp' class='previewable' /></div></div>
+                    <div class='kv-row'><span>参考答案</span><div><span class='math'>\(\mathrm{A}\)</span></div></div>
+                    <div class='kv-row'><span>模型输出</span><div>正确</div></div>
+                    <div class='kv-row'><span>乱涂乱画</span><div>正常</div></div>
+                    
+                    
+                    <div class='kv-row meta'><span>耗时</span><div>4.523</div></div>
+                </div>
+                
+            </div>
+            <div class='section'>题目解析</div>
+            <div class='rich'><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">班上同学中，有人有耳垂，有人无耳垂，说明基因型不同，这是遗传多样性的表现，\(\mathrm{A}\)正确；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">鱼缸中不同颜色的玛丽鱼，说明基因型不同，这是遗传多样性的表现，\(\mathrm{B}\)错误；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">一片森林中的乔木、灌木、草本等包括了多种生物，这是物种多样性层次，\(\mathrm{C}\)错误；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">海洋中\(30\ \mathrm{m}\)长的蓝鲸和\(30\ \mathrm{cm}\)长的瓦吉塔鲸鱼是不同的物种，为物种多样性层次，\(\mathrm{D}\)错误。</p></div>
+        </div>
+        
+        <div class='question-card'>
+            <div class='header'>
+                <div class='meta-line'>
+                    <span class='qid'>第6题-q1j926mru4r27g-193048515</span>
+                </div>
+            </div>
+            <div class='section'>题干</div>
+            <div class='rich'><br>1. <p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">生物多样性包括遗传多样性、物种多样性和生态系统多样性三个层次。下列有关生物多样性的描述及其所属层次相符的是（   ）</p><table style="min-width: 75px;"><colgroup><col style="min-width: 25px;"><col style="min-width: 25px;"><col style="min-width: 25px;"></colgroup><tbody><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>选项</strong></p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>生物多样性的相关描述</strong></p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>层次</strong></p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{A}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">班上同学中，有人有耳垂，有人无耳垂</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">遗传多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{B}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">鱼缸中不同颜色的玛丽鱼</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">物种多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{C}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">一片森林中有乔木、灌木、草本等</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">生态系统多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{D}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">海洋中既有\(30\ \mathrm{m}\)长的蓝鲸，也有\(30\ \mathrm{cm}\)长的瓦吉塔鲸鱼等</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">遗传多样性</p></td></tr></tbody></table><span class='blank-highlight'>【作答区域0】</span></div>
+            <div class='section'>作答结果</div>
+            <div class='slot-grid'>
+                
+                <div class='slot-card 正确'>
+                    <div class='slot-header'>
+                        <div>【作答区域0】·子题0·空0</div>
+                    </div>
+                    <div class='kv-row'><span>学生作答</span><div><img src='https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_25f3b23a-b5d7-4d74-8d4b-6d625aa5e706.webp' class='previewable' /></div></div>
+                    <div class='kv-row'><span>参考答案</span><div><span class='math'>\(\mathrm{A}\)</span></div></div>
+                    <div class='kv-row'><span>模型输出</span><div>正确</div></div>
+                    <div class='kv-row'><span>乱涂乱画</span><div>乱涂乱画</div></div>
+                    
+                    
+                    <div class='kv-row meta'><span>耗时</span><div>3.562</div></div>
+                </div>
+                
+            </div>
+            <div class='section'>题目解析</div>
+            <div class='rich'><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">班上同学中，有人有耳垂，有人无耳垂，说明基因型不同，这是遗传多样性的表现，\(\mathrm{A}\)正确；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">鱼缸中不同颜色的玛丽鱼，说明基因型不同，这是遗传多样性的表现，\(\mathrm{B}\)错误；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">一片森林中的乔木、灌木、草本等包括了多种生物，这是物种多样性层次，\(\mathrm{C}\)错误；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">海洋中\(30\ \mathrm{m}\)长的蓝鲸和\(30\ \mathrm{cm}\)长的瓦吉塔鲸鱼是不同的物种，为物种多样性层次，\(\mathrm{D}\)错误。</p></div>
+        </div>
+        
+        <div class='question-card'>
+            <div class='header'>
+                <div class='meta-line'>
+                    <span class='qid'>第7题-q1j7nvrv7tgk9a-193067160</span>
+                </div>
+            </div>
+            <div class='section'>题干</div>
+            <div class='rich'><br>1. <p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgb(31, 35, 41);">“四位一体”（人居-种植-养殖-沼气）生态农业是我国北方典型的生态农业模式，它以沼气为纽带，将养猪、养鸭、种植农作物、养蘑菇、沼气工程等多个生产过程有机地结合起来，成为一种高效良性的循环，生态效益得到了良性发展。如图是该系统物质循环的示意图，请分析回答下列问题：</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgb(31, 35, 41);">&nbsp;&nbsp;</span><img src="https://static.xiaoluxue.cn/question/content-attach/d65fd230-a28e-4e3d-94fc-7358efe145f6.png"></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgb(31, 35, 41);">（1）生态工程建设的目的就是遵循</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);"> 规律，充分发挥资源的生产潜力，防止环境污染，达到经济效益和生态效益的同步发展。与传统工程相比，生态工程是一类</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);">、</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);">、</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);">的工程体系。</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgb(31, 35, 41);">（2）该生态系统中的生产者主要是 </span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);"> 。该生态农业模式的建立要考虑环境承载力，处理好生物与环境的协调与平衡，这体现了生态工程的</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);"> 原理。该生态农业模式的建立不但要考虑到自然生态系统的规律，还要考虑到经济与社会等系统的影响力，这体现了生态工程的</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);"> 原理。</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgb(31, 35, 41);">（3）这种生产模式对环境的污染小，因为生产一种产品时产生的有机废物变成了生产另一种产品的原料。与普通的农业生态系统相比，“四位一体”生态农业具有更大的产出投入比的原因主要是</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);"> 。</span></p><span class='blank-highlight'>【作答区域0】</span></div>
+            <div class='section'>作答结果</div>
+            <div class='slot-grid'>
+                
+                <div class='slot-card 错误'>
+                    <div class='slot-header'>
+                        <div>【作答区域0】·子题0·空0</div>
+                    </div>
+                    <div class='kv-row'><span>学生作答</span><div><img src='https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_9c1f21c9-6dbe-4c4c-93bb-159e1ceb6228.webp' class='previewable' /></div></div>
+                    <div class='kv-row'><span>参考答案</span><div>&lt;p class=&quot;tiptap-paragraph&quot; preservewhitespace=&quot;full&quot; style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;color: rgba(0, 0, 0, 0.85);&quot;&gt;（1）生态学；少消耗、多效益、可持续&lt;/span&gt;&lt;/p&gt;&lt;p class=&quot;tiptap-paragraph&quot; preservewhitespace=&quot;full&quot; style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;color: rgba(0, 0, 0, 0.85);&quot;&gt;（2）农作物；协调；整体&lt;/span&gt;&lt;/p&gt;&lt;p class=&quot;tiptap-paragraph&quot; preservewhitespace=&quot;full&quot; style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;color: rgba(0, 0, 0, 0.85);&quot;&gt;（3）秸秆、人畜粪便中的能量被多级利用&lt;/span&gt;&lt;/p&gt;</div></div>
+                    <div class='kv-row'><span>模型输出</span><div>错误</div></div>
+                    <div class='kv-row'><span>乱涂乱画</span><div>乱涂乱画</div></div>
+                    
+                    
+                    <div class='kv-row meta'><span>耗时</span><div>4.537</div></div>
+                </div>
+                
+            </div>
+            <div class='section'>题目解析</div>
+            <div class='rich'><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgba(0, 0, 0, 0.85);">生态工程以生态系统的自我组织、自我调节为基础，遵循着自生（通过有效选择生物组分并合理布设，有助于生态系统维持自生能力）、循环（在生态工程中促进系统的物质迁移与转化，既保证各个环节的物质迁移顺畅，也保证主要物质或元素的转化率较高）、协调（处理好生物与环境、生物与生物的协调与平衡，需要考虑环境容纳量）、整体（进行生态工程建设时，不仅要考虑自然生态系统的规律，更要考虑经济和社会等系统的影响力）等生态学基本原理。</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">（1）生态工程建设的目的是遵循自然界生态学的规律，充分发挥资源的生产潜力，防止环境污染，达到经济效益和生态效益的同步发展。与传统工程相比较，生态工程是一类少消耗、多效益、可持续的工程体系。</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">（2）该生态系统中的生产者主要是种植的农作物。协调原理的含义是处理好生物与环境、生物与生物的协调与平衡，需要考虑环境容纳量。整体原理的含义是进行生态工程建设时，不仅要考虑自然生态系统的规律，更要考虑经济和社会等系统的影响力。</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">（3）与普通的农业生态系统相比，“四位一体” 生态农业充分利用了秸秆、人畜粪便等废弃物中的能量，因此具有更大的产出投入比。</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgba(0, 0, 0, 0.85);">故答案为：（1）生态学；少消耗、多效益、可持续</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgba(0, 0, 0, 0.85);">（2）农作物；协调；整体</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgba(0, 0, 0, 0.85);">（3）秸秆、人畜粪便中的能量被多级利用</span></p></div>
+        </div>
+        
+        <div class='question-card'>
+            <div class='header'>
+                <div class='meta-line'>
+                    <span class='qid'>第8题-q1j7nvrv7tgk9a-193067344</span>
+                </div>
+            </div>
+            <div class='section'>题干</div>
+            <div class='rich'><br>1. <p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgb(31, 35, 41);">“四位一体”（人居-种植-养殖-沼气）生态农业是我国北方典型的生态农业模式，它以沼气为纽带，将养猪、养鸭、种植农作物、养蘑菇、沼气工程等多个生产过程有机地结合起来，成为一种高效良性的循环，生态效益得到了良性发展。如图是该系统物质循环的示意图，请分析回答下列问题：</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgb(31, 35, 41);">&nbsp;&nbsp;</span><img src="https://static.xiaoluxue.cn/question/content-attach/d65fd230-a28e-4e3d-94fc-7358efe145f6.png"></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgb(31, 35, 41);">（1）生态工程建设的目的就是遵循</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);"> 规律，充分发挥资源的生产潜力，防止环境污染，达到经济效益和生态效益的同步发展。与传统工程相比，生态工程是一类</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);">、</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);">、</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);">的工程体系。</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgb(31, 35, 41);">（2）该生态系统中的生产者主要是 </span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);"> 。该生态农业模式的建立要考虑环境承载力，处理好生物与环境的协调与平衡，这体现了生态工程的</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);"> 原理。该生态农业模式的建立不但要考虑到自然生态系统的规律，还要考虑到经济与社会等系统的影响力，这体现了生态工程的</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);"> 原理。</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgb(31, 35, 41);">（3）这种生产模式对环境的污染小，因为生产一种产品时产生的有机废物变成了生产另一种产品的原料。与普通的农业生态系统相比，“四位一体”生态农业具有更大的产出投入比的原因主要是</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);"> 。</span></p><span class='blank-highlight'>【作答区域0】</span></div>
+            <div class='section'>作答结果</div>
+            <div class='slot-grid'>
+                
+                <div class='slot-card 错误'>
+                    <div class='slot-header'>
+                        <div>【作答区域0】·子题0·空0</div>
+                    </div>
+                    <div class='kv-row'><span>学生作答</span><div><img src='https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_4d3dca89-6c03-4118-9105-d141eb876598.webp' class='previewable' /></div></div>
+                    <div class='kv-row'><span>参考答案</span><div>&lt;p class=&quot;tiptap-paragraph&quot; preservewhitespace=&quot;full&quot; style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;color: rgba(0, 0, 0, 0.85);&quot;&gt;（1）生态学；少消耗、多效益、可持续&lt;/span&gt;&lt;/p&gt;&lt;p class=&quot;tiptap-paragraph&quot; preservewhitespace=&quot;full&quot; style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;color: rgba(0, 0, 0, 0.85);&quot;&gt;（2）农作物；协调；整体&lt;/span&gt;&lt;/p&gt;&lt;p class=&quot;tiptap-paragraph&quot; preservewhitespace=&quot;full&quot; style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;color: rgba(0, 0, 0, 0.85);&quot;&gt;（3）秸秆、人畜粪便中的能量被多级利用&lt;/span&gt;&lt;/p&gt;</div></div>
+                    <div class='kv-row'><span>模型输出</span><div>错误</div></div>
+                    <div class='kv-row'><span>乱涂乱画</span><div>乱涂乱画</div></div>
+                    
+                    
+                    <div class='kv-row meta'><span>耗时</span><div>3.974</div></div>
+                </div>
+                
+            </div>
+            <div class='section'>题目解析</div>
+            <div class='rich'><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgba(0, 0, 0, 0.85);">生态工程以生态系统的自我组织、自我调节为基础，遵循着自生（通过有效选择生物组分并合理布设，有助于生态系统维持自生能力）、循环（在生态工程中促进系统的物质迁移与转化，既保证各个环节的物质迁移顺畅，也保证主要物质或元素的转化率较高）、协调（处理好生物与环境、生物与生物的协调与平衡，需要考虑环境容纳量）、整体（进行生态工程建设时，不仅要考虑自然生态系统的规律，更要考虑经济和社会等系统的影响力）等生态学基本原理。</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">（1）生态工程建设的目的是遵循自然界生态学的规律，充分发挥资源的生产潜力，防止环境污染，达到经济效益和生态效益的同步发展。与传统工程相比较，生态工程是一类少消耗、多效益、可持续的工程体系。</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">（2）该生态系统中的生产者主要是种植的农作物。协调原理的含义是处理好生物与环境、生物与生物的协调与平衡，需要考虑环境容纳量。整体原理的含义是进行生态工程建设时，不仅要考虑自然生态系统的规律，更要考虑经济和社会等系统的影响力。</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">（3）与普通的农业生态系统相比，“四位一体” 生态农业充分利用了秸秆、人畜粪便等废弃物中的能量，因此具有更大的产出投入比。</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgba(0, 0, 0, 0.85);">故答案为：（1）生态学；少消耗、多效益、可持续</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgba(0, 0, 0, 0.85);">（2）农作物；协调；整体</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgba(0, 0, 0, 0.85);">（3）秸秆、人畜粪便中的能量被多级利用</span></p></div>
+        </div>
+        
+        <div class='question-card'>
+            <div class='header'>
+                <div class='meta-line'>
+                    <span class='qid'>第9题-q1j926mru4r27g-193075536</span>
+                </div>
+            </div>
+            <div class='section'>题干</div>
+            <div class='rich'><br>1. <p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">生物多样性包括遗传多样性、物种多样性和生态系统多样性三个层次。下列有关生物多样性的描述及其所属层次相符的是（   ）</p><table style="min-width: 75px;"><colgroup><col style="min-width: 25px;"><col style="min-width: 25px;"><col style="min-width: 25px;"></colgroup><tbody><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>选项</strong></p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>生物多样性的相关描述</strong></p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>层次</strong></p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{A}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">班上同学中，有人有耳垂，有人无耳垂</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">遗传多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{B}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">鱼缸中不同颜色的玛丽鱼</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">物种多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{C}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">一片森林中有乔木、灌木、草本等</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">生态系统多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{D}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">海洋中既有\(30\ \mathrm{m}\)长的蓝鲸，也有\(30\ \mathrm{cm}\)长的瓦吉塔鲸鱼等</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">遗传多样性</p></td></tr></tbody></table><span class='blank-highlight'>【作答区域0】</span></div>
+            <div class='section'>作答结果</div>
+            <div class='slot-grid'>
+                
+                <div class='slot-card 正确'>
+                    <div class='slot-header'>
+                        <div>【作答区域0】·子题0·空0</div>
+                    </div>
+                    <div class='kv-row'><span>学生作答</span><div><img src='https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_b7b9f240-cadd-47e8-a36f-eb4c9de11ce3.webp' class='previewable' /></div></div>
+                    <div class='kv-row'><span>参考答案</span><div><span class='math'>\(\mathrm{A}\)</span></div></div>
+                    <div class='kv-row'><span>模型输出</span><div>正确</div></div>
+                    <div class='kv-row'><span>乱涂乱画</span><div>正常</div></div>
+                    
+                    
+                    <div class='kv-row meta'><span>耗时</span><div>3.582</div></div>
+                </div>
+                
+            </div>
+            <div class='section'>题目解析</div>
+            <div class='rich'><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">班上同学中，有人有耳垂，有人无耳垂，说明基因型不同，这是遗传多样性的表现，\(\mathrm{A}\)正确；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">鱼缸中不同颜色的玛丽鱼，说明基因型不同，这是遗传多样性的表现，\(\mathrm{B}\)错误；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">一片森林中的乔木、灌木、草本等包括了多种生物，这是物种多样性层次，\(\mathrm{C}\)错误；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">海洋中\(30\ \mathrm{m}\)长的蓝鲸和\(30\ \mathrm{cm}\)长的瓦吉塔鲸鱼是不同的物种，为物种多样性层次，\(\mathrm{D}\)错误。</p></div>
+        </div>
+        
+        <div class='question-card'>
+            <div class='header'>
+                <div class='meta-line'>
+                    <span class='qid'>第10题-q1ivs172e71nns-193094960</span>
+                </div>
+            </div>
+            <div class='section'>题干</div>
+            <div class='rich'><br>1. <p class="tiptap-paragraph" style="text-align: left" preservewhitespace="full">细胞内的大分子具有重要的功能，请参照表中内容完成下表。<br><img src="https://static.xiaoluxue.cn/algo/question_parse/pdf_parse/image/qad557fbd_700411086_0_20250711_014146.png" alt="index=0" width="434" height="394"></p><span class='blank-highlight'>【作答区域0】</span></div>
+            <div class='section'>作答结果</div>
+            <div class='slot-grid'>
+                
+                <div class='slot-card 错误'>
+                    <div class='slot-header'>
+                        <div>【作答区域0】·子题0·空0</div>
+                    </div>
+                    <div class='kv-row'><span>学生作答</span><div><img src='https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_148b3a08-05a6-4591-8696-2eed926073eb.webp' class='previewable' /></div></div>
+                    <div class='kv-row'><span>参考答案</span><div><span class='math'>（1）植物细胞内的储能物质<br/>（2）$\mathrm{C}$、$\mathrm{H}$、$\mathrm{O}$<br/>（3）纤维素<br/>（4）葡萄糖<br/>（5）储存遗传信息<br/>（6）$\mathrm{C}$、$\mathrm{H}$、$\mathrm{O}$、$\mathrm{N}$、$\mathrm{P}$<br/>（7）氨基酸<br/>（8）血红蛋白能运输氧气</span></div></div>
+                    <div class='kv-row'><span>模型输出</span><div>错误</div></div>
+                    <div class='kv-row'><span>乱涂乱画</span><div>乱涂乱画</div></div>
+                    
+                    
+                    <div class='kv-row meta'><span>耗时</span><div>3.465</div></div>
+                </div>
+                
+            </div>
+            <div class='section'>题目解析</div>
+            <div class='rich'><p class="tiptap-paragraph" style="text-align: left" preservewhitespace="full">糖类分为单糖、二糖和多糖，二糖包括麦芽糖、蔗糖、乳糖，麦芽糖是由\(2\)分子葡萄糖形成的，蔗糖是由 \(1\)分子葡萄糖和\(1\)分子果糖形成的，乳糖是由\(1\)分子葡萄糖和\(1\)分子半乳糖形成的；多糖包括淀粉、纤维素和糖原，淀粉是植物细胞的储能物质，糖原是动物细胞的储能物质，纤维素是植物细胞壁的组成成分；<br>多糖、蛋白质、核酸等都是生物大分子，都是由许多基本的组成单位连接而成的，这些基本单位称为单体。这些生物大分子又称为单体的多聚体，每一个单体都以若干个相连的碳原子构成的碳链为基本骨架，由许多单体连接成的多聚体，也是由碳原子构成的碳链作为基本骨架。<br>（1）淀粉是植物细胞中的储能物质，其基本组成单位是葡萄糖，组成元素只有$\mathrm{C}$、$\mathrm{H}$、$\mathrm{O}$；<br>（2）植物细胞中的另一种多糖是纤维素，是植物细胞壁的主要成分之一，其基本组成单位也是葡萄糖。<br>（3）\(\mathrm{DNA}\)是细胞中的遗传物质，其中储存着遗传信息，其组成元素为$\mathrm{C}$、$\mathrm{H}$、$\mathrm{O}$、$\mathrm{N}$、$\mathrm{P}$，其基本组成单位是脱氧核苷酸。<br>（4）蛋白质是生物体生命活动的主要承担者，具有多种功能，如运输、免疫、调节、催化等，其基本组成单位是氨基酸。如血红蛋白运输氧气显示的是蛋白质的运输功能。</p></div>
+        </div>
+        
+        <div class='question-card'>
+            <div class='header'>
+                <div class='meta-line'>
+                    <span class='qid'>第11题-q1j7nvrv7tgk9a-193395489</span>
+                </div>
+            </div>
+            <div class='section'>题干</div>
+            <div class='rich'><br>1. <p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgb(31, 35, 41);">“四位一体”（人居-种植-养殖-沼气）生态农业是我国北方典型的生态农业模式，它以沼气为纽带，将养猪、养鸭、种植农作物、养蘑菇、沼气工程等多个生产过程有机地结合起来，成为一种高效良性的循环，生态效益得到了良性发展。如图是该系统物质循环的示意图，请分析回答下列问题：</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgb(31, 35, 41);">&nbsp;&nbsp;</span><img src="https://static.xiaoluxue.cn/question/content-attach/d65fd230-a28e-4e3d-94fc-7358efe145f6.png"></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgb(31, 35, 41);">（1）生态工程建设的目的就是遵循</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);"> 规律，充分发挥资源的生产潜力，防止环境污染，达到经济效益和生态效益的同步发展。与传统工程相比，生态工程是一类</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);">、</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);">、</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);">的工程体系。</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgb(31, 35, 41);">（2）该生态系统中的生产者主要是 </span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);"> 。该生态农业模式的建立要考虑环境承载力，处理好生物与环境的协调与平衡，这体现了生态工程的</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);"> 原理。该生态农业模式的建立不但要考虑到自然生态系统的规律，还要考虑到经济与社会等系统的影响力，这体现了生态工程的</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);"> 原理。</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgb(31, 35, 41);">（3）这种生产模式对环境的污染小，因为生产一种产品时产生的有机废物变成了生产另一种产品的原料。与普通的农业生态系统相比，“四位一体”生态农业具有更大的产出投入比的原因主要是</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);"> 。</span></p><span class='blank-highlight'>【作答区域0】</span></div>
+            <div class='section'>作答结果</div>
+            <div class='slot-grid'>
+                
+                <div class='slot-card 错误'>
+                    <div class='slot-header'>
+                        <div>【作答区域0】·子题0·空0</div>
+                    </div>
+                    <div class='kv-row'><span>学生作答</span><div><img src='https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_f13572e0-dec8-43fd-b48d-50e0f9b78cb6.webp' class='previewable' /></div></div>
+                    <div class='kv-row'><span>参考答案</span><div>&lt;p class=&quot;tiptap-paragraph&quot; preservewhitespace=&quot;full&quot; style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;color: rgba(0, 0, 0, 0.85);&quot;&gt;（1）生态学；少消耗、多效益、可持续&lt;/span&gt;&lt;/p&gt;&lt;p class=&quot;tiptap-paragraph&quot; preservewhitespace=&quot;full&quot; style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;color: rgba(0, 0, 0, 0.85);&quot;&gt;（2）农作物；协调；整体&lt;/span&gt;&lt;/p&gt;&lt;p class=&quot;tiptap-paragraph&quot; preservewhitespace=&quot;full&quot; style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;color: rgba(0, 0, 0, 0.85);&quot;&gt;（3）秸秆、人畜粪便中的能量被多级利用&lt;/span&gt;&lt;/p&gt;</div></div>
+                    <div class='kv-row'><span>模型输出</span><div>错误</div></div>
+                    <div class='kv-row'><span>乱涂乱画</span><div>乱涂乱画</div></div>
+                    
+                    
+                    <div class='kv-row meta'><span>耗时</span><div>3.382</div></div>
+                </div>
+                
+            </div>
+            <div class='section'>题目解析</div>
+            <div class='rich'><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgba(0, 0, 0, 0.85);">生态工程以生态系统的自我组织、自我调节为基础，遵循着自生（通过有效选择生物组分并合理布设，有助于生态系统维持自生能力）、循环（在生态工程中促进系统的物质迁移与转化，既保证各个环节的物质迁移顺畅，也保证主要物质或元素的转化率较高）、协调（处理好生物与环境、生物与生物的协调与平衡，需要考虑环境容纳量）、整体（进行生态工程建设时，不仅要考虑自然生态系统的规律，更要考虑经济和社会等系统的影响力）等生态学基本原理。</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">（1）生态工程建设的目的是遵循自然界生态学的规律，充分发挥资源的生产潜力，防止环境污染，达到经济效益和生态效益的同步发展。与传统工程相比较，生态工程是一类少消耗、多效益、可持续的工程体系。</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">（2）该生态系统中的生产者主要是种植的农作物。协调原理的含义是处理好生物与环境、生物与生物的协调与平衡，需要考虑环境容纳量。整体原理的含义是进行生态工程建设时，不仅要考虑自然生态系统的规律，更要考虑经济和社会等系统的影响力。</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">（3）与普通的农业生态系统相比，“四位一体” 生态农业充分利用了秸秆、人畜粪便等废弃物中的能量，因此具有更大的产出投入比。</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgba(0, 0, 0, 0.85);">故答案为：（1）生态学；少消耗、多效益、可持续</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgba(0, 0, 0, 0.85);">（2）农作物；协调；整体</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgba(0, 0, 0, 0.85);">（3）秸秆、人畜粪便中的能量被多级利用</span></p></div>
+        </div>
+        
+        <div class='question-card'>
+            <div class='header'>
+                <div class='meta-line'>
+                    <span class='qid'>第12题-q1j926mru4r27g-193434632</span>
+                </div>
+            </div>
+            <div class='section'>题干</div>
+            <div class='rich'><br>1. <p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">生物多样性包括遗传多样性、物种多样性和生态系统多样性三个层次。下列有关生物多样性的描述及其所属层次相符的是（   ）</p><table style="min-width: 75px;"><colgroup><col style="min-width: 25px;"><col style="min-width: 25px;"><col style="min-width: 25px;"></colgroup><tbody><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>选项</strong></p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>生物多样性的相关描述</strong></p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>层次</strong></p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{A}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">班上同学中，有人有耳垂，有人无耳垂</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">遗传多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{B}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">鱼缸中不同颜色的玛丽鱼</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">物种多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{C}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">一片森林中有乔木、灌木、草本等</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">生态系统多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{D}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">海洋中既有\(30\ \mathrm{m}\)长的蓝鲸，也有\(30\ \mathrm{cm}\)长的瓦吉塔鲸鱼等</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">遗传多样性</p></td></tr></tbody></table><span class='blank-highlight'>【作答区域0】</span></div>
+            <div class='section'>作答结果</div>
+            <div class='slot-grid'>
+                
+                <div class='slot-card 错误'>
+                    <div class='slot-header'>
+                        <div>【作答区域0】·子题0·空0</div>
+                    </div>
+                    <div class='kv-row'><span>学生作答</span><div><img src='https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_52274ccf-2f31-4569-bc7f-7dab4d89a579.webp' class='previewable' /></div></div>
+                    <div class='kv-row'><span>参考答案</span><div><span class='math'>\(\mathrm{A}\)</span></div></div>
+                    <div class='kv-row'><span>模型输出</span><div>错误</div></div>
+                    <div class='kv-row'><span>乱涂乱画</span><div>乱涂乱画</div></div>
+                    
+                    
+                    <div class='kv-row meta'><span>耗时</span><div>9.497</div></div>
+                </div>
+                
+            </div>
+            <div class='section'>题目解析</div>
+            <div class='rich'><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">班上同学中，有人有耳垂，有人无耳垂，说明基因型不同，这是遗传多样性的表现，\(\mathrm{A}\)正确；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">鱼缸中不同颜色的玛丽鱼，说明基因型不同，这是遗传多样性的表现，\(\mathrm{B}\)错误；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">一片森林中的乔木、灌木、草本等包括了多种生物，这是物种多样性层次，\(\mathrm{C}\)错误；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">海洋中\(30\ \mathrm{m}\)长的蓝鲸和\(30\ \mathrm{cm}\)长的瓦吉塔鲸鱼是不同的物种，为物种多样性层次，\(\mathrm{D}\)错误。</p></div>
+        </div>
+        
+        <div class='question-card'>
+            <div class='header'>
+                <div class='meta-line'>
+                    <span class='qid'>第13题-q1j926mru4r27g-193458150</span>
+                </div>
+            </div>
+            <div class='section'>题干</div>
+            <div class='rich'><br>1. <p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">生物多样性包括遗传多样性、物种多样性和生态系统多样性三个层次。下列有关生物多样性的描述及其所属层次相符的是（   ）</p><table style="min-width: 75px;"><colgroup><col style="min-width: 25px;"><col style="min-width: 25px;"><col style="min-width: 25px;"></colgroup><tbody><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>选项</strong></p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>生物多样性的相关描述</strong></p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>层次</strong></p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{A}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">班上同学中，有人有耳垂，有人无耳垂</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">遗传多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{B}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">鱼缸中不同颜色的玛丽鱼</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">物种多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{C}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">一片森林中有乔木、灌木、草本等</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">生态系统多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{D}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">海洋中既有\(30\ \mathrm{m}\)长的蓝鲸，也有\(30\ \mathrm{cm}\)长的瓦吉塔鲸鱼等</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">遗传多样性</p></td></tr></tbody></table><span class='blank-highlight'>【作答区域0】</span></div>
+            <div class='section'>作答结果</div>
+            <div class='slot-grid'>
+                
+                <div class='slot-card 错误'>
+                    <div class='slot-header'>
+                        <div>【作答区域0】·子题0·空0</div>
+                    </div>
+                    <div class='kv-row'><span>学生作答</span><div><img src='https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_a3af50f9-ce7c-4703-98f8-7ab04a738bac.webp' class='previewable' /></div></div>
+                    <div class='kv-row'><span>参考答案</span><div><span class='math'>\(\mathrm{A}\)</span></div></div>
+                    <div class='kv-row'><span>模型输出</span><div>错误</div></div>
+                    <div class='kv-row'><span>乱涂乱画</span><div>乱涂乱画</div></div>
+                    
+                    
+                    <div class='kv-row meta'><span>耗时</span><div>9.339</div></div>
+                </div>
+                
+            </div>
+            <div class='section'>题目解析</div>
+            <div class='rich'><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">班上同学中，有人有耳垂，有人无耳垂，说明基因型不同，这是遗传多样性的表现，\(\mathrm{A}\)正确；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">鱼缸中不同颜色的玛丽鱼，说明基因型不同，这是遗传多样性的表现，\(\mathrm{B}\)错误；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">一片森林中的乔木、灌木、草本等包括了多种生物，这是物种多样性层次，\(\mathrm{C}\)错误；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">海洋中\(30\ \mathrm{m}\)长的蓝鲸和\(30\ \mathrm{cm}\)长的瓦吉塔鲸鱼是不同的物种，为物种多样性层次，\(\mathrm{D}\)错误。</p></div>
+        </div>
+        
+        <div class='question-card'>
+            <div class='header'>
+                <div class='meta-line'>
+                    <span class='qid'>第14题-q1j7nvrv7tgk9a-193829410</span>
+                </div>
+            </div>
+            <div class='section'>题干</div>
+            <div class='rich'><br>1. <p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgb(31, 35, 41);">“四位一体”（人居-种植-养殖-沼气）生态农业是我国北方典型的生态农业模式，它以沼气为纽带，将养猪、养鸭、种植农作物、养蘑菇、沼气工程等多个生产过程有机地结合起来，成为一种高效良性的循环，生态效益得到了良性发展。如图是该系统物质循环的示意图，请分析回答下列问题：</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgb(31, 35, 41);">&nbsp;&nbsp;</span><img src="https://static.xiaoluxue.cn/question/content-attach/d65fd230-a28e-4e3d-94fc-7358efe145f6.png"></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgb(31, 35, 41);">（1）生态工程建设的目的就是遵循</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);"> 规律，充分发挥资源的生产潜力，防止环境污染，达到经济效益和生态效益的同步发展。与传统工程相比，生态工程是一类</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);">、</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);">、</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);">的工程体系。</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgb(31, 35, 41);">（2）该生态系统中的生产者主要是 </span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);"> 。该生态农业模式的建立要考虑环境承载力，处理好生物与环境的协调与平衡，这体现了生态工程的</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);"> 原理。该生态农业模式的建立不但要考虑到自然生态系统的规律，还要考虑到经济与社会等系统的影响力，这体现了生态工程的</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);"> 原理。</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgb(31, 35, 41);">（3）这种生产模式对环境的污染小，因为生产一种产品时产生的有机废物变成了生产另一种产品的原料。与普通的农业生态系统相比，“四位一体”生态农业具有更大的产出投入比的原因主要是</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);"> 。</span></p><span class='blank-highlight'>【作答区域0】</span></div>
+            <div class='section'>作答结果</div>
+            <div class='slot-grid'>
+                
+                <div class='slot-card 错误'>
+                    <div class='slot-header'>
+                        <div>【作答区域0】·子题0·空0</div>
+                    </div>
+                    <div class='kv-row'><span>学生作答</span><div><img src='https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_2e50bbba-83e2-41ad-908f-41328c53d7ec.webp' class='previewable' /></div></div>
+                    <div class='kv-row'><span>参考答案</span><div>&lt;p class=&quot;tiptap-paragraph&quot; preservewhitespace=&quot;full&quot; style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;color: rgba(0, 0, 0, 0.85);&quot;&gt;（1）生态学；少消耗、多效益、可持续&lt;/span&gt;&lt;/p&gt;&lt;p class=&quot;tiptap-paragraph&quot; preservewhitespace=&quot;full&quot; style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;color: rgba(0, 0, 0, 0.85);&quot;&gt;（2）农作物；协调；整体&lt;/span&gt;&lt;/p&gt;&lt;p class=&quot;tiptap-paragraph&quot; preservewhitespace=&quot;full&quot; style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;color: rgba(0, 0, 0, 0.85);&quot;&gt;（3）秸秆、人畜粪便中的能量被多级利用&lt;/span&gt;&lt;/p&gt;</div></div>
+                    <div class='kv-row'><span>模型输出</span><div>错误</div></div>
+                    <div class='kv-row'><span>乱涂乱画</span><div>乱涂乱画</div></div>
+                    
+                    
+                    <div class='kv-row meta'><span>耗时</span><div>10.066</div></div>
+                </div>
+                
+            </div>
+            <div class='section'>题目解析</div>
+            <div class='rich'><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgba(0, 0, 0, 0.85);">生态工程以生态系统的自我组织、自我调节为基础，遵循着自生（通过有效选择生物组分并合理布设，有助于生态系统维持自生能力）、循环（在生态工程中促进系统的物质迁移与转化，既保证各个环节的物质迁移顺畅，也保证主要物质或元素的转化率较高）、协调（处理好生物与环境、生物与生物的协调与平衡，需要考虑环境容纳量）、整体（进行生态工程建设时，不仅要考虑自然生态系统的规律，更要考虑经济和社会等系统的影响力）等生态学基本原理。</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">（1）生态工程建设的目的是遵循自然界生态学的规律，充分发挥资源的生产潜力，防止环境污染，达到经济效益和生态效益的同步发展。与传统工程相比较，生态工程是一类少消耗、多效益、可持续的工程体系。</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">（2）该生态系统中的生产者主要是种植的农作物。协调原理的含义是处理好生物与环境、生物与生物的协调与平衡，需要考虑环境容纳量。整体原理的含义是进行生态工程建设时，不仅要考虑自然生态系统的规律，更要考虑经济和社会等系统的影响力。</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">（3）与普通的农业生态系统相比，“四位一体” 生态农业充分利用了秸秆、人畜粪便等废弃物中的能量，因此具有更大的产出投入比。</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgba(0, 0, 0, 0.85);">故答案为：（1）生态学；少消耗、多效益、可持续</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgba(0, 0, 0, 0.85);">（2）农作物；协调；整体</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgba(0, 0, 0, 0.85);">（3）秸秆、人畜粪便中的能量被多级利用</span></p></div>
+        </div>
+        
+        <div class='question-card'>
+            <div class='header'>
+                <div class='meta-line'>
+                    <span class='qid'>第15题-q1j926mru4r27g-193886839</span>
+                </div>
+            </div>
+            <div class='section'>题干</div>
+            <div class='rich'><br>1. <p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">生物多样性包括遗传多样性、物种多样性和生态系统多样性三个层次。下列有关生物多样性的描述及其所属层次相符的是（   ）</p><table style="min-width: 75px;"><colgroup><col style="min-width: 25px;"><col style="min-width: 25px;"><col style="min-width: 25px;"></colgroup><tbody><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>选项</strong></p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>生物多样性的相关描述</strong></p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>层次</strong></p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{A}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">班上同学中，有人有耳垂，有人无耳垂</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">遗传多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{B}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">鱼缸中不同颜色的玛丽鱼</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">物种多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{C}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">一片森林中有乔木、灌木、草本等</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">生态系统多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{D}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">海洋中既有\(30\ \mathrm{m}\)长的蓝鲸，也有\(30\ \mathrm{cm}\)长的瓦吉塔鲸鱼等</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">遗传多样性</p></td></tr></tbody></table><span class='blank-highlight'>【作答区域0】</span></div>
+            <div class='section'>作答结果</div>
+            <div class='slot-grid'>
+                
+                <div class='slot-card 正确'>
+                    <div class='slot-header'>
+                        <div>【作答区域0】·子题0·空0</div>
+                    </div>
+                    <div class='kv-row'><span>学生作答</span><div><img src='https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_a781a2f9-cd6f-470a-b3eb-72cc8e3f8163.webp' class='previewable' /></div></div>
+                    <div class='kv-row'><span>参考答案</span><div><span class='math'>\(\mathrm{A}\)</span></div></div>
+                    <div class='kv-row'><span>模型输出</span><div>正确</div></div>
+                    <div class='kv-row'><span>乱涂乱画</span><div>正常</div></div>
+                    
+                    
+                    <div class='kv-row meta'><span>耗时</span><div>8.183</div></div>
+                </div>
+                
+            </div>
+            <div class='section'>题目解析</div>
+            <div class='rich'><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">班上同学中，有人有耳垂，有人无耳垂，说明基因型不同，这是遗传多样性的表现，\(\mathrm{A}\)正确；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">鱼缸中不同颜色的玛丽鱼，说明基因型不同，这是遗传多样性的表现，\(\mathrm{B}\)错误；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">一片森林中的乔木、灌木、草本等包括了多种生物，这是物种多样性层次，\(\mathrm{C}\)错误；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">海洋中\(30\ \mathrm{m}\)长的蓝鲸和\(30\ \mathrm{cm}\)长的瓦吉塔鲸鱼是不同的物种，为物种多样性层次，\(\mathrm{D}\)错误。</p></div>
+        </div>
+        
+        <div class='question-card'>
+            <div class='header'>
+                <div class='meta-line'>
+                    <span class='qid'>第16题-q1j926mru4r27g-193887679</span>
+                </div>
+            </div>
+            <div class='section'>题干</div>
+            <div class='rich'><br>1. <p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">生物多样性包括遗传多样性、物种多样性和生态系统多样性三个层次。下列有关生物多样性的描述及其所属层次相符的是（   ）</p><table style="min-width: 75px;"><colgroup><col style="min-width: 25px;"><col style="min-width: 25px;"><col style="min-width: 25px;"></colgroup><tbody><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>选项</strong></p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>生物多样性的相关描述</strong></p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>层次</strong></p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{A}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">班上同学中，有人有耳垂，有人无耳垂</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">遗传多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{B}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">鱼缸中不同颜色的玛丽鱼</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">物种多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{C}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">一片森林中有乔木、灌木、草本等</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">生态系统多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{D}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">海洋中既有\(30\ \mathrm{m}\)长的蓝鲸，也有\(30\ \mathrm{cm}\)长的瓦吉塔鲸鱼等</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">遗传多样性</p></td></tr></tbody></table><span class='blank-highlight'>【作答区域0】</span></div>
+            <div class='section'>作答结果</div>
+            <div class='slot-grid'>
+                
+                <div class='slot-card 正确'>
+                    <div class='slot-header'>
+                        <div>【作答区域0】·子题0·空0</div>
+                    </div>
+                    <div class='kv-row'><span>学生作答</span><div><img src='https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_0412ad0d-795b-4fab-be8a-286d869dcd54.webp' class='previewable' /></div></div>
+                    <div class='kv-row'><span>参考答案</span><div><span class='math'>\(\mathrm{A}\)</span></div></div>
+                    <div class='kv-row'><span>模型输出</span><div>正确</div></div>
+                    <div class='kv-row'><span>乱涂乱画</span><div>乱涂乱画</div></div>
+                    
+                    
+                    <div class='kv-row meta'><span>耗时</span><div>8.524</div></div>
+                </div>
+                
+            </div>
+            <div class='section'>题目解析</div>
+            <div class='rich'><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">班上同学中，有人有耳垂，有人无耳垂，说明基因型不同，这是遗传多样性的表现，\(\mathrm{A}\)正确；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">鱼缸中不同颜色的玛丽鱼，说明基因型不同，这是遗传多样性的表现，\(\mathrm{B}\)错误；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">一片森林中的乔木、灌木、草本等包括了多种生物，这是物种多样性层次，\(\mathrm{C}\)错误；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">海洋中\(30\ \mathrm{m}\)长的蓝鲸和\(30\ \mathrm{cm}\)长的瓦吉塔鲸鱼是不同的物种，为物种多样性层次，\(\mathrm{D}\)错误。</p></div>
+        </div>
+        
+        <div class='question-card'>
+            <div class='header'>
+                <div class='meta-line'>
+                    <span class='qid'>第17题-q1j926mru4r27g-193903799</span>
+                </div>
+            </div>
+            <div class='section'>题干</div>
+            <div class='rich'><br>1. <p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">生物多样性包括遗传多样性、物种多样性和生态系统多样性三个层次。下列有关生物多样性的描述及其所属层次相符的是（   ）</p><table style="min-width: 75px;"><colgroup><col style="min-width: 25px;"><col style="min-width: 25px;"><col style="min-width: 25px;"></colgroup><tbody><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>选项</strong></p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>生物多样性的相关描述</strong></p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>层次</strong></p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{A}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">班上同学中，有人有耳垂，有人无耳垂</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">遗传多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{B}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">鱼缸中不同颜色的玛丽鱼</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">物种多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{C}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">一片森林中有乔木、灌木、草本等</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">生态系统多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{D}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">海洋中既有\(30\ \mathrm{m}\)长的蓝鲸，也有\(30\ \mathrm{cm}\)长的瓦吉塔鲸鱼等</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">遗传多样性</p></td></tr></tbody></table><span class='blank-highlight'>【作答区域0】</span></div>
+            <div class='section'>作答结果</div>
+            <div class='slot-grid'>
+                
+                <div class='slot-card 正确'>
+                    <div class='slot-header'>
+                        <div>【作答区域0】·子题0·空0</div>
+                    </div>
+                    <div class='kv-row'><span>学生作答</span><div><img src='https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_3b96378a-7fb5-4379-8be9-6405a49862c7.webp' class='previewable' /></div></div>
+                    <div class='kv-row'><span>参考答案</span><div><span class='math'>\(\mathrm{A}\)</span></div></div>
+                    <div class='kv-row'><span>模型输出</span><div>正确</div></div>
+                    <div class='kv-row'><span>乱涂乱画</span><div>正常</div></div>
+                    
+                    
+                    <div class='kv-row meta'><span>耗时</span><div>2.476</div></div>
+                </div>
+                
+            </div>
+            <div class='section'>题目解析</div>
+            <div class='rich'><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">班上同学中，有人有耳垂，有人无耳垂，说明基因型不同，这是遗传多样性的表现，\(\mathrm{A}\)正确；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">鱼缸中不同颜色的玛丽鱼，说明基因型不同，这是遗传多样性的表现，\(\mathrm{B}\)错误；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">一片森林中的乔木、灌木、草本等包括了多种生物，这是物种多样性层次，\(\mathrm{C}\)错误；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">海洋中\(30\ \mathrm{m}\)长的蓝鲸和\(30\ \mathrm{cm}\)长的瓦吉塔鲸鱼是不同的物种，为物种多样性层次，\(\mathrm{D}\)错误。</p></div>
+        </div>
+        
+        <div class='question-card'>
+            <div class='header'>
+                <div class='meta-line'>
+                    <span class='qid'>第18题-q1j926mru4r27g-194350561</span>
+                </div>
+            </div>
+            <div class='section'>题干</div>
+            <div class='rich'><br>1. <p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">生物多样性包括遗传多样性、物种多样性和生态系统多样性三个层次。下列有关生物多样性的描述及其所属层次相符的是（   ）</p><table style="min-width: 75px;"><colgroup><col style="min-width: 25px;"><col style="min-width: 25px;"><col style="min-width: 25px;"></colgroup><tbody><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>选项</strong></p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>生物多样性的相关描述</strong></p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>层次</strong></p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{A}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">班上同学中，有人有耳垂，有人无耳垂</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">遗传多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{B}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">鱼缸中不同颜色的玛丽鱼</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">物种多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{C}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">一片森林中有乔木、灌木、草本等</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">生态系统多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{D}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">海洋中既有\(30\ \mathrm{m}\)长的蓝鲸，也有\(30\ \mathrm{cm}\)长的瓦吉塔鲸鱼等</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">遗传多样性</p></td></tr></tbody></table><span class='blank-highlight'>【作答区域0】</span></div>
+            <div class='section'>作答结果</div>
+            <div class='slot-grid'>
+                
+                <div class='slot-card 正确'>
+                    <div class='slot-header'>
+                        <div>【作答区域0】·子题0·空0</div>
+                    </div>
+                    <div class='kv-row'><span>学生作答</span><div><img src='https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_ec1cb9d5-7bb2-457f-821e-6816b3451f89.webp' class='previewable' /></div></div>
+                    <div class='kv-row'><span>参考答案</span><div><span class='math'>\(\mathrm{A}\)</span></div></div>
+                    <div class='kv-row'><span>模型输出</span><div>正确</div></div>
+                    <div class='kv-row'><span>乱涂乱画</span><div>正常</div></div>
+                    
+                    
+                    <div class='kv-row meta'><span>耗时</span><div>3.53</div></div>
+                </div>
+                
+            </div>
+            <div class='section'>题目解析</div>
+            <div class='rich'><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">班上同学中，有人有耳垂，有人无耳垂，说明基因型不同，这是遗传多样性的表现，\(\mathrm{A}\)正确；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">鱼缸中不同颜色的玛丽鱼，说明基因型不同，这是遗传多样性的表现，\(\mathrm{B}\)错误；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">一片森林中的乔木、灌木、草本等包括了多种生物，这是物种多样性层次，\(\mathrm{C}\)错误；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">海洋中\(30\ \mathrm{m}\)长的蓝鲸和\(30\ \mathrm{cm}\)长的瓦吉塔鲸鱼是不同的物种，为物种多样性层次，\(\mathrm{D}\)错误。</p></div>
+        </div>
+        
+        <div class='question-card'>
+            <div class='header'>
+                <div class='meta-line'>
+                    <span class='qid'>第19题-q1j926mru4r27g-194623558</span>
+                </div>
+            </div>
+            <div class='section'>题干</div>
+            <div class='rich'><br>1. <p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">生物多样性包括遗传多样性、物种多样性和生态系统多样性三个层次。下列有关生物多样性的描述及其所属层次相符的是（   ）</p><table style="min-width: 75px;"><colgroup><col style="min-width: 25px;"><col style="min-width: 25px;"><col style="min-width: 25px;"></colgroup><tbody><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>选项</strong></p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>生物多样性的相关描述</strong></p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>层次</strong></p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{A}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">班上同学中，有人有耳垂，有人无耳垂</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">遗传多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{B}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">鱼缸中不同颜色的玛丽鱼</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">物种多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{C}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">一片森林中有乔木、灌木、草本等</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">生态系统多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{D}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">海洋中既有\(30\ \mathrm{m}\)长的蓝鲸，也有\(30\ \mathrm{cm}\)长的瓦吉塔鲸鱼等</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">遗传多样性</p></td></tr></tbody></table><span class='blank-highlight'>【作答区域0】</span></div>
+            <div class='section'>作答结果</div>
+            <div class='slot-grid'>
+                
+                <div class='slot-card 正确'>
+                    <div class='slot-header'>
+                        <div>【作答区域0】·子题0·空0</div>
+                    </div>
+                    <div class='kv-row'><span>学生作答</span><div><img src='https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_f9f00f23-e5ff-40c1-a38e-ee8f6526db21.webp' class='previewable' /></div></div>
+                    <div class='kv-row'><span>参考答案</span><div><span class='math'>\(\mathrm{A}\)</span></div></div>
+                    <div class='kv-row'><span>模型输出</span><div>正确</div></div>
+                    <div class='kv-row'><span>乱涂乱画</span><div>正常</div></div>
+                    
+                    
+                    <div class='kv-row meta'><span>耗时</span><div>3.49</div></div>
+                </div>
+                
+            </div>
+            <div class='section'>题目解析</div>
+            <div class='rich'><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">班上同学中，有人有耳垂，有人无耳垂，说明基因型不同，这是遗传多样性的表现，\(\mathrm{A}\)正确；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">鱼缸中不同颜色的玛丽鱼，说明基因型不同，这是遗传多样性的表现，\(\mathrm{B}\)错误；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">一片森林中的乔木、灌木、草本等包括了多种生物，这是物种多样性层次，\(\mathrm{C}\)错误；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">海洋中\(30\ \mathrm{m}\)长的蓝鲸和\(30\ \mathrm{cm}\)长的瓦吉塔鲸鱼是不同的物种，为物种多样性层次，\(\mathrm{D}\)错误。</p></div>
+        </div>
+        
+        <div class='question-card'>
+            <div class='header'>
+                <div class='meta-line'>
+                    <span class='qid'>第20题-q1j926mru4r27g-194629401</span>
+                </div>
+            </div>
+            <div class='section'>题干</div>
+            <div class='rich'><br>1. <p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">生物多样性包括遗传多样性、物种多样性和生态系统多样性三个层次。下列有关生物多样性的描述及其所属层次相符的是（   ）</p><table style="min-width: 75px;"><colgroup><col style="min-width: 25px;"><col style="min-width: 25px;"><col style="min-width: 25px;"></colgroup><tbody><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>选项</strong></p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>生物多样性的相关描述</strong></p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>层次</strong></p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{A}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">班上同学中，有人有耳垂，有人无耳垂</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">遗传多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{B}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">鱼缸中不同颜色的玛丽鱼</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">物种多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{C}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">一片森林中有乔木、灌木、草本等</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">生态系统多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{D}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">海洋中既有\(30\ \mathrm{m}\)长的蓝鲸，也有\(30\ \mathrm{cm}\)长的瓦吉塔鲸鱼等</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">遗传多样性</p></td></tr></tbody></table><span class='blank-highlight'>【作答区域0】</span></div>
+            <div class='section'>作答结果</div>
+            <div class='slot-grid'>
+                
+                <div class='slot-card 正确'>
+                    <div class='slot-header'>
+                        <div>【作答区域0】·子题0·空0</div>
+                    </div>
+                    <div class='kv-row'><span>学生作答</span><div><img src='https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_1f859eca-9369-49b1-8ffa-1a3ff5ac4181.webp' class='previewable' /></div></div>
+                    <div class='kv-row'><span>参考答案</span><div><span class='math'>\(\mathrm{A}\)</span></div></div>
+                    <div class='kv-row'><span>模型输出</span><div>正确</div></div>
+                    <div class='kv-row'><span>乱涂乱画</span><div>正常</div></div>
+                    
+                    
+                    <div class='kv-row meta'><span>耗时</span><div>3.193</div></div>
+                </div>
+                
+            </div>
+            <div class='section'>题目解析</div>
+            <div class='rich'><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">班上同学中，有人有耳垂，有人无耳垂，说明基因型不同，这是遗传多样性的表现，\(\mathrm{A}\)正确；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">鱼缸中不同颜色的玛丽鱼，说明基因型不同，这是遗传多样性的表现，\(\mathrm{B}\)错误；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">一片森林中的乔木、灌木、草本等包括了多种生物，这是物种多样性层次，\(\mathrm{C}\)错误；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">海洋中\(30\ \mathrm{m}\)长的蓝鲸和\(30\ \mathrm{cm}\)长的瓦吉塔鲸鱼是不同的物种，为物种多样性层次，\(\mathrm{D}\)错误。</p></div>
+        </div>
+        
+        <div class='question-card'>
+            <div class='header'>
+                <div class='meta-line'>
+                    <span class='qid'>第21题-q1j926mru4r27g-195184816</span>
+                </div>
+            </div>
+            <div class='section'>题干</div>
+            <div class='rich'><br>1. <p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">生物多样性包括遗传多样性、物种多样性和生态系统多样性三个层次。下列有关生物多样性的描述及其所属层次相符的是（   ）</p><table style="min-width: 75px;"><colgroup><col style="min-width: 25px;"><col style="min-width: 25px;"><col style="min-width: 25px;"></colgroup><tbody><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>选项</strong></p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>生物多样性的相关描述</strong></p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;"><strong>层次</strong></p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{A}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">班上同学中，有人有耳垂，有人无耳垂</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">遗传多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{B}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">鱼缸中不同颜色的玛丽鱼</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">物种多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{C}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">一片森林中有乔木、灌木、草本等</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">生态系统多样性</p></td></tr><tr><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: center;">\(\mathrm{D}\)</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">海洋中既有\(30\ \mathrm{m}\)长的蓝鲸，也有\(30\ \mathrm{cm}\)长的瓦吉塔鲸鱼等</p></td><td colspan="1" rowspan="1"><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">遗传多样性</p></td></tr></tbody></table><span class='blank-highlight'>【作答区域0】</span></div>
+            <div class='section'>作答结果</div>
+            <div class='slot-grid'>
+                
+                <div class='slot-card 错误'>
+                    <div class='slot-header'>
+                        <div>【作答区域0】·子题0·空0</div>
+                    </div>
+                    <div class='kv-row'><span>学生作答</span><div><img src='https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_c9e937ee-a0da-4f9a-b2cd-13d202c247d5.webp' class='previewable' /></div></div>
+                    <div class='kv-row'><span>参考答案</span><div><span class='math'>\(\mathrm{A}\)</span></div></div>
+                    <div class='kv-row'><span>模型输出</span><div>错误</div></div>
+                    <div class='kv-row'><span>乱涂乱画</span><div>正常</div></div>
+                    
+                    
+                    <div class='kv-row meta'><span>耗时</span><div>4.503</div></div>
+                </div>
+                
+            </div>
+            <div class='section'>题目解析</div>
+            <div class='rich'><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">班上同学中，有人有耳垂，有人无耳垂，说明基因型不同，这是遗传多样性的表现，\(\mathrm{A}\)正确；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">鱼缸中不同颜色的玛丽鱼，说明基因型不同，这是遗传多样性的表现，\(\mathrm{B}\)错误；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">一片森林中的乔木、灌木、草本等包括了多种生物，这是物种多样性层次，\(\mathrm{C}\)错误；</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">海洋中\(30\ \mathrm{m}\)长的蓝鲸和\(30\ \mathrm{cm}\)长的瓦吉塔鲸鱼是不同的物种，为物种多样性层次，\(\mathrm{D}\)错误。</p></div>
+        </div>
+        
+        <div class='question-card'>
+            <div class='header'>
+                <div class='meta-line'>
+                    <span class='qid'>第22题-q1j7nvrv7tgk9a-195325281</span>
+                </div>
+            </div>
+            <div class='section'>题干</div>
+            <div class='rich'><br>1. <p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgb(31, 35, 41);">“四位一体”（人居-种植-养殖-沼气）生态农业是我国北方典型的生态农业模式，它以沼气为纽带，将养猪、养鸭、种植农作物、养蘑菇、沼气工程等多个生产过程有机地结合起来，成为一种高效良性的循环，生态效益得到了良性发展。如图是该系统物质循环的示意图，请分析回答下列问题：</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgb(31, 35, 41);">&nbsp;&nbsp;</span><img src="https://static.xiaoluxue.cn/question/content-attach/d65fd230-a28e-4e3d-94fc-7358efe145f6.png"></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgb(31, 35, 41);">（1）生态工程建设的目的就是遵循</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);"> 规律，充分发挥资源的生产潜力，防止环境污染，达到经济效益和生态效益的同步发展。与传统工程相比，生态工程是一类</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);">、</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);">、</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);">的工程体系。</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgb(31, 35, 41);">（2）该生态系统中的生产者主要是 </span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);"> 。该生态农业模式的建立要考虑环境承载力，处理好生物与环境的协调与平衡，这体现了生态工程的</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);"> 原理。该生态农业模式的建立不但要考虑到自然生态系统的规律，还要考虑到经济与社会等系统的影响力，这体现了生态工程的</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);"> 原理。</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgb(31, 35, 41);">（3）这种生产模式对环境的污染小，因为生产一种产品时产生的有机废物变成了生产另一种产品的原料。与普通的农业生态系统相比，“四位一体”生态农业具有更大的产出投入比的原因主要是</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);"> 。</span></p><span class='blank-highlight'>【作答区域0】</span></div>
+            <div class='section'>作答结果</div>
+            <div class='slot-grid'>
+                
+                <div class='slot-card 错误'>
+                    <div class='slot-header'>
+                        <div>【作答区域0】·子题0·空0</div>
+                    </div>
+                    <div class='kv-row'><span>学生作答</span><div><img src='https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_ef149a1d-0eb8-4c45-bf8f-df79fc5b3dcb.webp' class='previewable' /></div></div>
+                    <div class='kv-row'><span>参考答案</span><div>&lt;p class=&quot;tiptap-paragraph&quot; preservewhitespace=&quot;full&quot; style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;color: rgba(0, 0, 0, 0.85);&quot;&gt;（1）生态学；少消耗、多效益、可持续&lt;/span&gt;&lt;/p&gt;&lt;p class=&quot;tiptap-paragraph&quot; preservewhitespace=&quot;full&quot; style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;color: rgba(0, 0, 0, 0.85);&quot;&gt;（2）农作物；协调；整体&lt;/span&gt;&lt;/p&gt;&lt;p class=&quot;tiptap-paragraph&quot; preservewhitespace=&quot;full&quot; style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;color: rgba(0, 0, 0, 0.85);&quot;&gt;（3）秸秆、人畜粪便中的能量被多级利用&lt;/span&gt;&lt;/p&gt;</div></div>
+                    <div class='kv-row'><span>模型输出</span><div>错误</div></div>
+                    <div class='kv-row'><span>乱涂乱画</span><div>乱涂乱画</div></div>
+                    
+                    
+                    <div class='kv-row meta'><span>耗时</span><div>3.562</div></div>
+                </div>
+                
+            </div>
+            <div class='section'>题目解析</div>
+            <div class='rich'><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgba(0, 0, 0, 0.85);">生态工程以生态系统的自我组织、自我调节为基础，遵循着自生（通过有效选择生物组分并合理布设，有助于生态系统维持自生能力）、循环（在生态工程中促进系统的物质迁移与转化，既保证各个环节的物质迁移顺畅，也保证主要物质或元素的转化率较高）、协调（处理好生物与环境、生物与生物的协调与平衡，需要考虑环境容纳量）、整体（进行生态工程建设时，不仅要考虑自然生态系统的规律，更要考虑经济和社会等系统的影响力）等生态学基本原理。</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">（1）生态工程建设的目的是遵循自然界生态学的规律，充分发挥资源的生产潜力，防止环境污染，达到经济效益和生态效益的同步发展。与传统工程相比较，生态工程是一类少消耗、多效益、可持续的工程体系。</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">（2）该生态系统中的生产者主要是种植的农作物。协调原理的含义是处理好生物与环境、生物与生物的协调与平衡，需要考虑环境容纳量。整体原理的含义是进行生态工程建设时，不仅要考虑自然生态系统的规律，更要考虑经济和社会等系统的影响力。</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">（3）与普通的农业生态系统相比，“四位一体” 生态农业充分利用了秸秆、人畜粪便等废弃物中的能量，因此具有更大的产出投入比。</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgba(0, 0, 0, 0.85);">故答案为：（1）生态学；少消耗、多效益、可持续</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgba(0, 0, 0, 0.85);">（2）农作物；协调；整体</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgba(0, 0, 0, 0.85);">（3）秸秆、人畜粪便中的能量被多级利用</span></p></div>
+        </div>
+        
+        <div class='question-card'>
+            <div class='header'>
+                <div class='meta-line'>
+                    <span class='qid'>第23题-q1ivs172e71nns-195397863</span>
+                </div>
+            </div>
+            <div class='section'>题干</div>
+            <div class='rich'><br>1. <p class="tiptap-paragraph" style="text-align: left" preservewhitespace="full">细胞内的大分子具有重要的功能，请参照表中内容完成下表。<br><img src="https://static.xiaoluxue.cn/algo/question_parse/pdf_parse/image/qad557fbd_700411086_0_20250711_014146.png" alt="index=0" width="434" height="394"></p><span class='blank-highlight'>【作答区域0】</span></div>
+            <div class='section'>作答结果</div>
+            <div class='slot-grid'>
+                
+                <div class='slot-card 错误'>
+                    <div class='slot-header'>
+                        <div>【作答区域0】·子题0·空0</div>
+                    </div>
+                    <div class='kv-row'><span>学生作答</span><div><img src='https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_d798e0c2-05c5-4714-9dd1-5412f8741de6.webp' class='previewable' /></div></div>
+                    <div class='kv-row'><span>参考答案</span><div><span class='math'>（1）植物细胞内的储能物质<br/>（2）$\mathrm{C}$、$\mathrm{H}$、$\mathrm{O}$<br/>（3）纤维素<br/>（4）葡萄糖<br/>（5）储存遗传信息<br/>（6）$\mathrm{C}$、$\mathrm{H}$、$\mathrm{O}$、$\mathrm{N}$、$\mathrm{P}$<br/>（7）氨基酸<br/>（8）血红蛋白能运输氧气</span></div></div>
+                    <div class='kv-row'><span>模型输出</span><div>错误</div></div>
+                    <div class='kv-row'><span>乱涂乱画</span><div>乱涂乱画</div></div>
+                    
+                    
+                    <div class='kv-row meta'><span>耗时</span><div>2.523</div></div>
+                </div>
+                
+            </div>
+            <div class='section'>题目解析</div>
+            <div class='rich'><p class="tiptap-paragraph" style="text-align: left" preservewhitespace="full">糖类分为单糖、二糖和多糖，二糖包括麦芽糖、蔗糖、乳糖，麦芽糖是由\(2\)分子葡萄糖形成的，蔗糖是由 \(1\)分子葡萄糖和\(1\)分子果糖形成的，乳糖是由\(1\)分子葡萄糖和\(1\)分子半乳糖形成的；多糖包括淀粉、纤维素和糖原，淀粉是植物细胞的储能物质，糖原是动物细胞的储能物质，纤维素是植物细胞壁的组成成分；<br>多糖、蛋白质、核酸等都是生物大分子，都是由许多基本的组成单位连接而成的，这些基本单位称为单体。这些生物大分子又称为单体的多聚体，每一个单体都以若干个相连的碳原子构成的碳链为基本骨架，由许多单体连接成的多聚体，也是由碳原子构成的碳链作为基本骨架。<br>（1）淀粉是植物细胞中的储能物质，其基本组成单位是葡萄糖，组成元素只有$\mathrm{C}$、$\mathrm{H}$、$\mathrm{O}$；<br>（2）植物细胞中的另一种多糖是纤维素，是植物细胞壁的主要成分之一，其基本组成单位也是葡萄糖。<br>（3）\(\mathrm{DNA}\)是细胞中的遗传物质，其中储存着遗传信息，其组成元素为$\mathrm{C}$、$\mathrm{H}$、$\mathrm{O}$、$\mathrm{N}$、$\mathrm{P}$，其基本组成单位是脱氧核苷酸。<br>（4）蛋白质是生物体生命活动的主要承担者，具有多种功能，如运输、免疫、调节、催化等，其基本组成单位是氨基酸。如血红蛋白运输氧气显示的是蛋白质的运输功能。</p></div>
+        </div>
+        
+        <div class='question-card'>
+            <div class='header'>
+                <div class='meta-line'>
+                    <span class='qid'>第24题-q1j7nvrv7tgk9a-199759543</span>
+                </div>
+            </div>
+            <div class='section'>题干</div>
+            <div class='rich'><br>1. <p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgb(31, 35, 41);">“四位一体”（人居-种植-养殖-沼气）生态农业是我国北方典型的生态农业模式，它以沼气为纽带，将养猪、养鸭、种植农作物、养蘑菇、沼气工程等多个生产过程有机地结合起来，成为一种高效良性的循环，生态效益得到了良性发展。如图是该系统物质循环的示意图，请分析回答下列问题：</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgb(31, 35, 41);">&nbsp;&nbsp;</span><img src="https://static.xiaoluxue.cn/question/content-attach/d65fd230-a28e-4e3d-94fc-7358efe145f6.png"></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgb(31, 35, 41);">（1）生态工程建设的目的就是遵循</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);"> 规律，充分发挥资源的生产潜力，防止环境污染，达到经济效益和生态效益的同步发展。与传统工程相比，生态工程是一类</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);">、</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);">、</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);">的工程体系。</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgb(31, 35, 41);">（2）该生态系统中的生产者主要是 </span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);"> 。该生态农业模式的建立要考虑环境承载力，处理好生物与环境的协调与平衡，这体现了生态工程的</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);"> 原理。该生态农业模式的建立不但要考虑到自然生态系统的规律，还要考虑到经济与社会等系统的影响力，这体现了生态工程的</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);"> 原理。</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgb(31, 35, 41);">（3）这种生产模式对环境的污染小，因为生产一种产品时产生的有机废物变成了生产另一种产品的原料。与普通的农业生态系统相比，“四位一体”生态农业具有更大的产出投入比的原因主要是</span><sub class="fill-blank"></sub><span style="color: rgb(31, 35, 41);"> 。</span></p><span class='blank-highlight'>【作答区域0】</span></div>
+            <div class='section'>作答结果</div>
+            <div class='slot-grid'>
+                
+                <div class='slot-card 错误'>
+                    <div class='slot-header'>
+                        <div>【作答区域0】·子题0·空0</div>
+                    </div>
+                    <div class='kv-row'><span>学生作答</span><div><img src='https://static.xiaoluxue.com/study-api/tmp/whiteboard_preview_13e10006-bbee-4dbe-81c9-1b30a928cbf2.webp' class='previewable' /></div></div>
+                    <div class='kv-row'><span>参考答案</span><div>&lt;p class=&quot;tiptap-paragraph&quot; preservewhitespace=&quot;full&quot; style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;color: rgba(0, 0, 0, 0.85);&quot;&gt;（1）生态学；少消耗、多效益、可持续&lt;/span&gt;&lt;/p&gt;&lt;p class=&quot;tiptap-paragraph&quot; preservewhitespace=&quot;full&quot; style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;color: rgba(0, 0, 0, 0.85);&quot;&gt;（2）农作物；协调；整体&lt;/span&gt;&lt;/p&gt;&lt;p class=&quot;tiptap-paragraph&quot; preservewhitespace=&quot;full&quot; style=&quot;text-align: left;&quot;&gt;&lt;span style=&quot;color: rgba(0, 0, 0, 0.85);&quot;&gt;（3）秸秆、人畜粪便中的能量被多级利用&lt;/span&gt;&lt;/p&gt;</div></div>
+                    <div class='kv-row'><span>模型输出</span><div>错误</div></div>
+                    <div class='kv-row'><span>乱涂乱画</span><div>乱涂乱画</div></div>
+                    
+                    
+                    <div class='kv-row meta'><span>耗时</span><div>3.764</div></div>
+                </div>
+                
+            </div>
+            <div class='section'>题目解析</div>
+            <div class='rich'><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgba(0, 0, 0, 0.85);">生态工程以生态系统的自我组织、自我调节为基础，遵循着自生（通过有效选择生物组分并合理布设，有助于生态系统维持自生能力）、循环（在生态工程中促进系统的物质迁移与转化，既保证各个环节的物质迁移顺畅，也保证主要物质或元素的转化率较高）、协调（处理好生物与环境、生物与生物的协调与平衡，需要考虑环境容纳量）、整体（进行生态工程建设时，不仅要考虑自然生态系统的规律，更要考虑经济和社会等系统的影响力）等生态学基本原理。</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">（1）生态工程建设的目的是遵循自然界生态学的规律，充分发挥资源的生产潜力，防止环境污染，达到经济效益和生态效益的同步发展。与传统工程相比较，生态工程是一类少消耗、多效益、可持续的工程体系。</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">（2）该生态系统中的生产者主要是种植的农作物。协调原理的含义是处理好生物与环境、生物与生物的协调与平衡，需要考虑环境容纳量。整体原理的含义是进行生态工程建设时，不仅要考虑自然生态系统的规律，更要考虑经济和社会等系统的影响力。</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;">（3）与普通的农业生态系统相比，“四位一体” 生态农业充分利用了秸秆、人畜粪便等废弃物中的能量，因此具有更大的产出投入比。</p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgba(0, 0, 0, 0.85);">故答案为：（1）生态学；少消耗、多效益、可持续</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgba(0, 0, 0, 0.85);">（2）农作物；协调；整体</span></p><p class="tiptap-paragraph" preservewhitespace="full" style="text-align: left;"><span style="color: rgba(0, 0, 0, 0.85);">（3）秸秆、人畜粪便中的能量被多级利用</span></p></div>
+        </div>
+        
+        </div>
+        <div id='img-preview' class='preview-overlay'>
+            <img src='' alt='preview'>
+        </div>
+        <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const overlay = document.getElementById('img-preview');
+            if (!overlay) return;
+            const overlayImg = overlay.querySelector('img');
+            const close = () => overlay.classList.remove('active');
+            overlay.addEventListener('click', close);
+            document.querySelectorAll('img').forEach(img => {
+                img.addEventListener('click', ev => {
+                    ev.preventDefault();
+                    overlayImg.src = img.src;
+                    overlay.classList.add('active');
+                });
+            });
+        });
+        </script>
+    </body>
+    </html>
+    

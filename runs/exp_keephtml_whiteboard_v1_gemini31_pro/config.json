@@ -1,3 +1,21 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:e12a23e63892dd90e5b5d2ff86ca22bf95c532f7e39546a6704a84fecc46554c
-size 494
+{
+  "dataset": "data/merged_data/science_data_0226/eval_sample.csv",
+  "question_storage": "data/json_data",
+  "output_dir": "runs",
+  "limit": null,
+  "concurrency": 50,
+  "name": "exp_keephtml_whiteboard_v1_gemini31_pro",
+  "model": {
+    "model": "gemini-3.1-pro-preview"
+  },
+  "thinking": false,
+  "keep_raw_html": true,
+  "workflow_version": "download_and_convert",
+  "as_image": [
+    "answer",
+    "analysis"
+  ],
+  "enable_ocr": false,
+  "ocr_no_chinese": true,
+  "ocr_min_length": 0
+}

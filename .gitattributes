@@ -1,2 +1,7 @@
-runs/** filter=lfs diff=lfs merge=lfs -text
-data/** filter=lfs diff=lfs merge=lfs -text
+# LFS 只管理明确的大文件，避免把大量小 JSON/脚本误入 LFS。
+data/answer_record_data/**/raw.csv filter=lfs diff=lfs merge=lfs -text
+data/merged_data/**/*.csv filter=lfs diff=lfs merge=lfs -text
+runs/**/eval_result/report*.html filter=lfs diff=lfs merge=lfs -text
+runs/**/report-*.html filter=lfs diff=lfs merge=lfs -text
+runs/**/merged_with_labels*.csv filter=lfs diff=lfs merge=lfs -text
+render_module/go_render/.build/render_gg filter=lfs diff=lfs merge=lfs -text

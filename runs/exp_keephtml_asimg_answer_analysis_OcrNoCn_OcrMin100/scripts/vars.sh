@@ -1,3 +1,21 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:f270c34448c584e76786f0d61b3ed23e9415ee11c6f6823aa63df08719c1db17
-size 650
+#!/usr/bin/env bash
+EXP_NAME="exp_keephtml_asimg_answer_analysis_OcrNoCn_OcrMin100"
+DATASET="data/sub_questions/merged_with_labels_1128.csv"
+QUESTION_STORAGE="data/json_data"
+CONCURRENCY=10
+MODEL_NAME="doubao-seed-1-6-251015"
+ENABLE_DOUBAO_THINKING=0
+KEEP_RAW_HTML=1
+AS_IMAGE="answer,analysis"
+WORKFLOW_VERSION=""
+ENABLE_OCR=0
+OCR_NO_CHINESE=1
+OCR_MIN_LENGTH=100
+
+MERGE_MODE="merge1128"
+HUMAN_LABEL="data/human_label_result/human_label_1128_clean.csv"
+MERGE_DATASET=""
+MERGED_FILENAME="merged_with_labels_1128.csv"
+ENABLE_MARKDOWN_REPORT=1
+ENABLE_PER_SUBJECT_EXCLUDE=1
+REPORT_TITLE="exp_keephtml_asimg_answer_analysis_OcrNoCn_OcrMin100 评估结果"

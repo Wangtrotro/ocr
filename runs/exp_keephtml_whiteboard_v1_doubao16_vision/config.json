@@ -1,3 +1,21 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:61c7fa4a076b91b1a3ca29ba21961020877f195a0bb16e517ef6cb9cafb8063d
-size 486
+{
+  "dataset": "data/merged_data/science_data_0226/eval_sample.csv",
+  "question_storage": "data/json_data",
+  "output_dir": "runs",
+  "limit": null,
+  "concurrency": 50,
+  "name": "exp_keephtml_whiteboard_v1_doubao16_vision",
+  "model": {
+    "model": "doubao-seed-1-6-vision-250815"
+  },
+  "thinking": false,
+  "keep_raw_html": true,
+  "workflow_version": "v1",
+  "as_image": [
+    "answer",
+    "analysis"
+  ],
+  "enable_ocr": false,
+  "ocr_no_chinese": true,
+  "ocr_min_length": 0
+}

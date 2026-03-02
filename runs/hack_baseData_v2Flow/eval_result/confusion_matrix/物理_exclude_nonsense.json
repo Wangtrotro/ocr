@@ -1,3 +1,28 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:c41508acc0acdd166d9e3ee5694698ca0f0444f28de1a7bbd6a883aabd967fc6
-size 584
+{
+  "subject": "物理",
+  "group": "exclude_nonsense",
+  "support": 66,
+  "confusion": {
+    "正确": {
+      "正确": 20,
+      "部分正确": 10,
+      "错误": 1
+    },
+    "部分正确": {
+      "正确": 0,
+      "部分正确": 3,
+      "错误": 1
+    },
+    "错误": {
+      "正确": 4,
+      "部分正确": 3,
+      "错误": 24
+    }
+  },
+  "macro_precision": 0.7231182795698924,
+  "macro_recall": 0.6479700854700855,
+  "macro_f1": 0.6231259968102073,
+  "micro_precision": 0.7121212121212122,
+  "micro_recall": 0.7121212121212122,
+  "micro_f1": 0.7121212121212122
+}

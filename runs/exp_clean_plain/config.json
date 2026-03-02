@@ -1,3 +1,14 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:03b1d9feda3006020f274eae1af0842586debcbe300a282aebcf84a92b9e1435
-size 317
+{
+  "dataset": "data/sub_questions/merged_with_labels_1128.csv",
+  "question_storage": "data/json_data",
+  "output_dir": "runs",
+  "limit": null,
+  "concurrency": 10,
+  "name": "exp_clean_plain",
+  "model": {
+    "model": "doubao-seed-1-6-251015"
+  },
+  "thinking": false,
+  "keep_raw_html": false,
+  "as_image": []
+}

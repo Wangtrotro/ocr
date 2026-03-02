@@ -1,3 +1,28 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:61e15ec93d15d1d6977e2944883c28881006ed0ef29a789014dba9b1c19e49af
-size 583
+{
+  "subject": "化学",
+  "group": "exclude_nonsense",
+  "support": 75,
+  "confusion": {
+    "正确": {
+      "正确": 20,
+      "部分正确": 0,
+      "错误": 1
+    },
+    "部分正确": {
+      "正确": 0,
+      "部分正确": 0,
+      "错误": 0
+    },
+    "错误": {
+      "正确": 3,
+      "部分正确": 1,
+      "错误": 50
+    }
+  },
+  "macro_precision": 0.6261022927689593,
+  "macro_recall": 0.6166524580846832,
+  "macro_f1": 0.6204906204906204,
+  "micro_precision": 0.9333333333333333,
+  "micro_recall": 0.9333333333333333,
+  "micro_f1": 0.9333333333333333
+}

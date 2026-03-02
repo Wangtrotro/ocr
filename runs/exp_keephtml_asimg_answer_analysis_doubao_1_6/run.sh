@@ -1,3 +1,4 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:73bad45be718adc13889b7586946cf859b4cff82437e83b76dc53841e187a4c5
-size 121
+#!/usr/bin/env bash
+set -euo pipefail
+
+bash "runs/exp_keephtml_asimg_answer_analysis_doubao_1_6/scripts/run.sh" "${1:-}"

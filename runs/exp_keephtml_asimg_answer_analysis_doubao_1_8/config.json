@@ -1,3 +1,22 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:cfdf68e59dbe222f5af7aba021d44ef3dd13f5993258e1def96c7d3d72b77393
-size 508
+{
+  "dataset": "data/sub_questions/merged_with_labels_1128.csv",
+  "question_storage": "data/json_data",
+  "output_dir": "runs",
+  "limit": null,
+  "concurrency": 10,
+  "name": "exp_keephtml_asimg_answer_analysis_doubao_1_8",
+  "model": {
+    "model": "doubao-seed-1-8-251215"
+  },
+  "thinking": false,
+  "keep_raw_html": true,
+  "as_image": [
+    "answer",
+    "analysis"
+  ],
+  "enable_ocr": false,
+  "ocr_no_chinese": true,
+  "ocr_min_length": 0,
+  "add_image_shots": false,
+  "image_shot_version": null
+}

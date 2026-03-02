@@ -1,3 +1,28 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:c235018dfa6a4a461237db4812c355edc16084764a2fce9581d7457e31887172
-size 529
+{
+  "subject": "生物",
+  "group": "nonsense",
+  "support": 78,
+  "confusion": {
+    "正确": {
+      "正确": 0,
+      "部分正确": 0,
+      "错误": 0
+    },
+    "部分正确": {
+      "正确": 0,
+      "部分正确": 1,
+      "错误": 0
+    },
+    "错误": {
+      "正确": 0,
+      "部分正确": 0,
+      "错误": 77
+    }
+  },
+  "macro_precision": 0.6666666666666666,
+  "macro_recall": 0.6666666666666666,
+  "macro_f1": 0.6666666666666666,
+  "micro_precision": 1.0,
+  "micro_recall": 1.0,
+  "micro_f1": 1.0
+}

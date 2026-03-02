@@ -1,3 +1,12 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:75d0fe0a8d95a2e56a0587ba80c3d11681cacd89472ef5b4a55db169f2227ddf
-size 213
+{
+  "subject": "",
+  "group": "nonsense",
+  "support": 0,
+  "confusion": {},
+  "macro_precision": 0.0,
+  "macro_recall": 0.0,
+  "macro_f1": 0.0,
+  "micro_precision": 0.0,
+  "micro_recall": 0.0,
+  "micro_f1": 0.0
+}

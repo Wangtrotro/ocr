@@ -8,6 +8,7 @@ __pycache__/
 venv/
 
 # Local data/artifacts
+.DS_Store
 results.html
 results_v*.html
 pics/
@@ -15,6 +16,7 @@ ocr_results/
 json_results*/
 data/json_data/
 *.log
+logs/
 uv.lock
 tmp/
 
@@ -23,3 +25,5 @@ tmp/
 data/answer_record_data_inference/**/results/*.json
 runs/**/results/*.json
 runs/**/result/*/results/*.json
+runs/**/result/.latest
+runs/**/result/*/

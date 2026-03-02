@@ -1,3 +1,28 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:0933946675430c50db3128e7d35bfdd75246cea13aef82dbe92665ac822e4a1b
-size 571
+{
+  "subject": "数学",
+  "group": "exclude_nonsense",
+  "support": 44,
+  "confusion": {
+    "正确": {
+      "正确": 27,
+      "部分正确": 0,
+      "错误": 3
+    },
+    "部分正确": {
+      "正确": 0,
+      "部分正确": 0,
+      "错误": 0
+    },
+    "错误": {
+      "正确": 5,
+      "部分正确": 0,
+      "错误": 9
+    }
+  },
+  "macro_precision": 0.5142857142857143,
+  "macro_recall": 0.53125,
+  "macro_f1": 0.5210918114143922,
+  "micro_precision": 0.8181818181818182,
+  "micro_recall": 0.8181818181818182,
+  "micro_f1": 0.8181818181818182
+}

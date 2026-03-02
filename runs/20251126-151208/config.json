@@ -1,3 +1,17 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:f1de971461a6d98e1d8f3d80b01ffbf2decf8bbdf7136fd16ac75f0bc90d41a7
-size 336
+{
+  "dataset": "data/sub_questions/sample_for_eval_filtered.csv",
+  "question_storage": "data/json_data",
+  "output_dir": "runs",
+  "limit": null,
+  "concurrency": 10,
+  "name": null,
+  "model": {
+    "model": "doubao-seed-1-6-251015"
+  },
+  "thinking": false,
+  "keep_raw_html": true,
+  "as_image": [
+    "answer",
+    "analysis"
+  ]
+}

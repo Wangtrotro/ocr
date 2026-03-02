@@ -1,3 +1,28 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:3807f8c31f4732ea8dae5c90fd9c0aab3dd0799b521723424a012ca76c35d9a7
-size 579
+{
+  "subject": "",
+  "group": "exclude_nonsense",
+  "support": 255,
+  "confusion": {
+    "正确": {
+      "正确": 113,
+      "部分正确": 1,
+      "错误": 7
+    },
+    "部分正确": {
+      "正确": 3,
+      "部分正确": 33,
+      "错误": 4
+    },
+    "错误": {
+      "正确": 2,
+      "部分正确": 6,
+      "错误": 86
+    }
+  },
+  "macro_precision": 0.8912593048473125,
+  "macro_recall": 0.8897416855961325,
+  "macro_f1": 0.890376751590031,
+  "micro_precision": 0.9098039215686274,
+  "micro_recall": 0.9098039215686274,
+  "micro_f1": 0.9098039215686274
+}

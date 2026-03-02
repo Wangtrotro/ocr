@@ -1,3 +1,21 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:85b1ed4ff281879629aa104e408519905bc74856b9586235f33ef28cd5164517
-size 642
+#!/usr/bin/env bash
+EXP_NAME="exp_keephtml_whiteboard_v1"
+DATASET="data/merged_data/science_data_0226/eval_sample.csv"
+QUESTION_STORAGE="data/json_data"
+CONCURRENCY=50
+MODEL_NAME="doubao-seed-1-6-251015"
+ENABLE_DOUBAO_THINKING=0
+KEEP_RAW_HTML=1
+AS_IMAGE="answer,analysis"
+WORKFLOW_VERSION="v1"
+ENABLE_OCR=0
+OCR_NO_CHINESE=1
+OCR_MIN_LENGTH=0
+
+MERGE_MODE="step6"
+HUMAN_LABEL="data/human_label_data/science_data_0226/clean.csv"
+MERGE_DATASET="data/merged_data/science_data_0226/eval_sample.csv"
+MERGED_FILENAME="merged_with_labels.csv"
+ENABLE_MARKDOWN_REPORT=0
+ENABLE_PER_SUBJECT_EXCLUDE=1
+REPORT_TITLE="exp_keephtml_whiteboard_v1 评估结果"
