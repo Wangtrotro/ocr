@@ -17,3 +17,9 @@ data/json_data/
 *.log
 uv.lock
 tmp/
+
+# Inference result artifacts: ignore slot-level results JSON only.
+# Keep eval_result/ tracked.
+data/answer_record_data_inference/**/results/*.json
+runs/**/results/*.json
+runs/**/result/*/results/*.json
