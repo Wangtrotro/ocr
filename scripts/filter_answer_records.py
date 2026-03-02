@@ -6,7 +6,7 @@ import argparse
 import json
 import pandas as pd
 import traceback
-from question_bank.repository import QuestionRepository
+from src.obg.question_bank.repository import QuestionRepository
 
 
 def load_questions(qids, storage: Path):

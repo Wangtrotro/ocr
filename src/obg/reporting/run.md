@@ -5,7 +5,7 @@
 # --output-html 选填：输出 HTML 路径，默认 run_dir/eval_result/report.html
 # --title 选填：报告标题，默认“评估结果”
 # --per-subject-exclude 选填：按学科生成 exclude_nonsense 报告
-uv run python -m reporting.eval_report \
+uv run python -m src.obg.reporting.eval_report \
   --run-dir runs/20251126-151208 \
   --merged runs/20251126-151208/merged_with_labels_1128.csv \
   --output-md runs/20251126-151208/eval_result/report.md \

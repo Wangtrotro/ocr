@@ -87,13 +87,6 @@ resolve_run_dir() {
     fi
   fi
 
-  # 兼容旧目录结构：当 result/.latest 不可用时，回退到 runs/<exp_name>
-  local legacy_dir="runs/${exp_name}"
-  if [[ -f "${legacy_dir}/summary.csv" && -d "${legacy_dir}/results" ]]; then
-    echo "${legacy_dir}"
-    return
-  fi
-
   echo "[exp] 未找到可评估目录，请先运行 scripts/run.sh" >&2
   exit 1
 }
@@ -122,7 +115,7 @@ run_experiment() {
   echo "[exp][run] 输出目录: ${run_dir}"
 
   local cmd=(
-    uv run python -m experiments.runner
+    uv run python -m src.obg.experiments.runner
     --dataset "${DATASET}"
     --question-storage "${QUESTION_STORAGE}"
     --output-dir "${result_root}"
@@ -187,14 +180,14 @@ eval_experiment() {
 
   if [[ "${MERGE_MODE}" == "step6" ]]; then
     require_var "MERGE_DATASET"
-    uv run python -m data_process.step6_merge_and_validate \\
+    uv run python -m src.obg.data_process.step6_merge_and_validate \\
       --run-dir "${run_dir}" \\
       --human-label "${HUMAN_LABEL}" \\
       --dataset "${MERGE_DATASET}" \\
       --output "${merged_csv}"
   elif [[ "${MERGE_MODE}" == "merge1128" ]]; then
     local merge_cmd=(
-      uv run python -m scripts.process_eval_data.merge_run_with_labels_1128
+      uv run python -m src.obg.data_process.merge_run_with_labels_1128
       --run-dir "${run_dir}"
       --human-label "${HUMAN_LABEL}"
       --output "${merged_csv}"
@@ -208,31 +201,28 @@ eval_experiment() {
     exit 1
   fi
 
-  uv run python -m metric.compute_metrics \\
+  uv run python -m src.obg.metrics.compute_metrics \\
     --merged "${merged_csv}" \\
     --run-dir "${run_dir}" \\
     --output-json "${run_dir}/eval_result/metrics.json" \\
     --output-csv "${run_dir}/eval_result/metrics_summary.csv" \\
     --confusion-dir "${run_dir}/eval_result/confusion_matrix"
 
-  if [[ "${ENABLE_MARKDOWN_REPORT:-1}" == "1" ]]; then
-    uv run python -m rendering.eval_result_markdown_render \\
-      --run-dir "${run_dir}" \\
-      --output "${run_dir}/eval_result/report.md" \\
-      --title "${report_title}"
-  fi
-
-  local html_cmd=(
-    uv run python -m rendering.eval_result_html_render
+  local eval_report_cmd=(
+    uv run python -m src.obg.reporting.eval_report
     --run-dir "${run_dir}"
     --merged "${merged_csv}"
-    --output "${run_dir}/eval_result/report.html"
+    --output-md "${run_dir}/eval_result/report.md"
+    --output-html "${run_dir}/eval_result/report.html"
     --title "${report_title}"
   )
   if [[ "${ENABLE_PER_SUBJECT_EXCLUDE:-1}" == "1" ]]; then
-    html_cmd+=(--per-subject-exclude)
+    eval_report_cmd+=(--per-subject-exclude)
   fi
-  "${html_cmd[@]}"
+  if [[ "${ENABLE_MARKDOWN_REPORT:-1}" != "1" ]]; then
+    eval_report_cmd+=(--format html)
+  fi
+  "${eval_report_cmd[@]}"
 
   echo "[exp][eval] 完成: ${run_dir}/eval_result"
 }
@@ -313,7 +303,7 @@ def build_vars_content(
     if not question_storage:
         raise ValueError(f"{exp_name} 的 config.json 缺少 question_storage")
 
-    merge_mode = "step6" if "data_process.step6_merge_and_validate" in metric_script_text else "merge1128"
+    merge_mode = "step6" if "src.obg.data_process.step6_merge_and_validate" in metric_script_text else "merge1128"
     human_label = normalize_path(extract_flag_value(metric_script_text, "--human-label"), repo_root)
     if not human_label:
         raise ValueError(f"{exp_name} 的 metric_and_render.sh 缺少 --human-label")
@@ -332,7 +322,10 @@ def build_vars_content(
     ocr_no_chinese = 1 if bool(run_cfg.get("ocr_no_chinese", True)) else 0
     ocr_min_length = int(run_cfg.get("ocr_min_length") or 0)
 
-    enable_markdown_report = 1 if "rendering.eval_result_markdown_render" in metric_script_text else 0
+    if "src.obg.reporting.eval_report" in metric_script_text and "--format html" in metric_script_text:
+        enable_markdown_report = 0
+    else:
+        enable_markdown_report = 1
     enable_per_subject_exclude = 1 if "--per-subject-exclude" in metric_script_text else 0
     merged_filename = parse_merged_filename(metric_script_text, merge_mode)
     report_title = parse_report_title(metric_script_text, exp_name)

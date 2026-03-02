@@ -6,7 +6,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from rendering.labeling_review_html_renderer import render_run
+from src.obg.reporting.labeling_review_html_renderer import render_run
 
 
 def main() -> None:

@@ -10,13 +10,13 @@ from pathlib import Path
 from typing import Any, Dict
 import csv
 
-from question_bank.repository import QuestionRepository
-from workflows.slot_grading import evaluate_record as evaluate_record_v1
-from workflows.slot_grading_v2 import evaluate_record as evaluate_record_v2
-from workflows.slot_grading_v3 import evaluate_record as evaluate_record_v3
-from workflows.slot_grading_download_and_convert import evaluate_record as evaluate_record_download_and_convert
+from src.obg.question_bank.repository import QuestionRepository
+from src.obg.workflows.slot_grading import evaluate_record as evaluate_record_v1
+from src.obg.workflows.slot_grading_v2 import evaluate_record as evaluate_record_v2
+from src.obg.workflows.slot_grading_v3 import evaluate_record as evaluate_record_v3
+from src.obg.workflows.slot_grading_download_and_convert import evaluate_record as evaluate_record_download_and_convert
 
-BASE_DIR = Path(__file__).resolve().parents[1]
+BASE_DIR = Path.cwd()
 
 def run_experiment(config: Dict[str, Any], *, base_dir: Path | None = None) -> Path:
     """运行实验核心逻辑（按预设实验名称生成的配置）。

@@ -43,7 +43,7 @@
 5. 人工标注（外部动作）
 6. `step5`：清洗人工标注到固定输出契约
 7. `step6`：merge + validate 产出 `merged_with_labels.csv`
-8. `metric.compute_metrics` + `rendering.eval_result_html_render` 生成最终评测报告
+8. `src.obg.metrics.compute_metrics` + `src.obg.reporting.eval_report` 生成最终评测报告
 
 ## 3. 当前已知注意事项
 

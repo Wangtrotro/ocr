@@ -9,7 +9,7 @@
 # --keep-raw-html 选填：题干/答案/解析保留原始 HTML
 # --as-image 选填：逗号分隔字段列表（question,answer,analysis），按图文混排拆分
 # --name 选填：运行名称，默认使用时间戳
-uv run python -m experiments.runner \
+uv run python -m src.obg.experiments.runner \
   --dataset data/sub_questions/sample_for_eval_filtered.csv \
   --question-storage data/json_data \
   --output-dir runs \
