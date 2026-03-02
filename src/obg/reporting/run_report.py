@@ -223,17 +223,7 @@ def render_run(
             if dataset_val:
                 dataset_path = Path(dataset_val)
                 if not dataset_path.is_absolute():
-<<<<<<<< HEAD:reporting/labeling_review_html_renderer.py
-                    # 约定以仓库根目录为相对路径基准，避免 data/data 这类重复拼接
                     dataset_path = Path.cwd() / dataset_path
-                if not dataset_path.exists():
-                    # 兼容历史 run_dir 结构，兜底再尝试一次旧规则
-                    fallback = run_dir.parents[1] / Path(dataset_val)
-                    if fallback.exists():
-                        dataset_path = fallback
-========
-                    dataset_path = Path.cwd() / dataset_path
->>>>>>>> feat/refactor-exp-run-layout:reporting/run_report.py
         except Exception:
             dataset_path = None
 

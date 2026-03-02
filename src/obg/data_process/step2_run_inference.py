@@ -6,7 +6,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from experiments.runner import run_experiment
+from src.obg.experiments.runner import run_experiment
 
 
 def main() -> None:

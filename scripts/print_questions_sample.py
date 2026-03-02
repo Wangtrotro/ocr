@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from question_bank.repository import QuestionRepository
+from src.obg.question_bank.repository import QuestionRepository
 
 
 def main() -> None:

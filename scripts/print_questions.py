@@ -3,11 +3,11 @@
 
 from pathlib import Path
 
-from question_bank.repository import QuestionRepository
+from src.obg.question_bank.repository import QuestionRepository
 
 
 def main() -> None:
-    root = Path(__file__).resolve().parents[1]
+    root = Path.cwd()
     ids_path = root / "test_question_ids"
     storage = root / "data" / "json_data"
 

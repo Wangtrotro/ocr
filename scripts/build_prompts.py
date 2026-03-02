@@ -7,8 +7,8 @@ import json
 from pathlib import Path
 from typing import Any, Dict, List
 
-from question_bank.repository import QuestionRepository
-from workflows.slot_grading import _build_parts, build_task_prompt
+from src.obg.question_bank.repository import QuestionRepository
+from src.obg.workflows.slot_grading import _build_parts, build_task_prompt
 
 
 STUDENT_PLACEHOLDER = "【在此替换为学生作答, 如果是图，type为image_url或者 image，如果是text则是text】"

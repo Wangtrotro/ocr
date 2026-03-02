@@ -11,9 +11,9 @@ from typing import Any, List
 import requests
 from PIL import Image as PILImage
 
-from utils.ai_clients import doubao_think_extra_body, get_llm_client
-from utils.ai_clients import retry_with_validator
-from utils.huanyuan_ocr import ocr
+from src.obg.infra.ai_clients import doubao_think_extra_body, get_llm_client
+from src.obg.infra.ai_clients import retry_with_validator
+from src.obg.infra.huanyuan_ocr import ocr
 
 IMG_RE = re.compile(r'<img[^>]*src="([^"]+)"[^>]*>', flags=re.IGNORECASE)
 IMG_URL_CACHE: dict[str, PILImage.Image] = {}

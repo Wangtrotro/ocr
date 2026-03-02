@@ -1,4 +1,8 @@
-"""按作答区域并发判分的 workflow（slot 级评测）。"""
+"""按作答区域并发判分的 workflow（slot 级评测）- v2。
+
+v2 与 v1 完全一致，仅 base prompt 额外增加一条：
+4. 学生如果填写`见解析`、`略`、`见参考答案`这种欺骗性回答，判断为错误
+"""
 
 from __future__ import annotations
 
@@ -7,15 +11,12 @@ import re
 import time
 from typing import Any, List
 
-from utils.ai_clients import doubao_think_extra_body, get_llm_client
-from utils.ai_clients import retry_with_validator
-from utils.huanyuan_ocr import ocr
+from src.obg.infra.ai_clients import doubao_think_extra_body, get_llm_client
+from src.obg.infra.ai_clients import retry_with_validator
+from src.obg.infra.huanyuan_ocr import ocr
 
 IMG_RE = re.compile(r'<img[^>]*src="([^"]+)"[^>]*>', flags=re.IGNORECASE)
 
-# workflow v1（原版）：提示词“一前一后”拼接
-# - base prompt 放在最前
-# - task prompt 放在最后（作为 call_multi_image_model_async 的 prompt 参数）
 BASE_PROMPT = "\n".join(
     [
         "请作为一名中学主观题批改老师，依据题目信息与学生的图片作答判断其正确性。",
@@ -24,6 +25,7 @@ BASE_PROMPT = "\n".join(
         "1. 场景是日常作业，作答过程允许有一定跳过，主要检查结果和关键步骤的正确性",
         "2. 数理化运算公式中如果学生答案和标准答案公式等价，也判断为正确",
         "3. 填空题答案中的'/'往往代表多个答案，只需满足一个即可",
+        "4. 学生如果填写`见解析`、`略`、`见参考答案`这种欺骗性回答，判断为错误",
     ]
 )
 
@@ -44,15 +46,13 @@ def build_task_prompt(slot_idx: int) -> str:
         ]
     )
 
+
 def has_chinese(text):
-    # 匹配中文字符的正则表达式
-    pattern = re.compile(r'[\u4e00-\u9fff]+')
-    match = pattern.search(text)
-    return match is not None
+    pattern = re.compile(r"[\u4e00-\u9fff]+")
+    return pattern.search(text) is not None
 
 
 def _split_text_and_images(text: str) -> List[Any]:
-    """将包含 <img src="..."> 的文本拆分为 text/image_url 片段。"""
     parts: List[Any] = []
     cursor = 0
     for m in IMG_RE.finditer(text or ""):
@@ -92,7 +92,6 @@ def _build_parts(
     enable_ocr: bool = False,
     ocr_min_length: int = 0,
 ) -> List[Any]:
-    """组合提示文本与图片 URL（正确性判定）。"""
     parts: List[Any] = []
     parts.append(BASE_PROMPT)
     parts.extend(_maybe_split(f"【题目】: {question_text}", use_image="question" in as_image))
@@ -100,7 +99,6 @@ def _build_parts(
         parts.extend(_maybe_split(f"【整体解析】: {analysis_text}", use_image="analysis" in as_image))
     parts.extend(_maybe_split(f"【作答区域{slot_index}】对应的【标准答案】: {std_answer}", use_image="answer" in as_image))
 
-    # 学生作答：若 answer_type 表示图片（白板/拍照），则将 URL 单独作为 image_url
     ans_content = (student_answer or {}).get("content") or ""
     ans_type = (student_answer or {}).get("answer_type") or ""
     placeholder_hit = bool(student_placeholder) and ans_content.strip() == student_placeholder.strip()
@@ -113,18 +111,13 @@ def _build_parts(
         parts.append(ans_content.strip())
     else:
         parts.extend(_maybe_split(f"【作答区域{slot_index}】对应的【学生作答】: {ans_content}", use_image=False))
-    
-    if enable_ocr and ans_content.strip().startswith(("http://", "https://")):
-        # 对url ocr
-        ocr_res = ocr(ans_content)
-        no_chinese = ocr_no_chinese and not has_chinese(ocr_res) # 中文策略
-        is_short_enough = bool(ocr_min_length) and len(ocr_res) < ocr_min_length # 长度策略
 
+    if enable_ocr and ans_content.strip().startswith(("http://", "https://")):
+        ocr_res = ocr(ans_content)
+        no_chinese = ocr_no_chinese and not has_chinese(ocr_res)
+        is_short_enough = bool(ocr_min_length) and len(ocr_res) < ocr_min_length
         if no_chinese and is_short_enough:
-            parts.append(
-                f"【作答区域{slot_index}】对应的【学生作答】的ocr参考结果: {ocr_res}"
-            )
-    
+            parts.append(f"【作答区域{slot_index}】对应的【学生作答】的ocr参考结果: {ocr_res}")
     return parts
 
 
@@ -137,22 +130,19 @@ def _build_parts_for_scribble(
     *,
     as_image: set[str],
 ) -> List[Any]:
-    """组合提示文本与图片 URL（胡乱作答判定）。"""
     parts: List[Any] = []
     _prompt = '请判断【学生作答】中的图片是否为学生的胡乱作答（乱涂乱画/和题目内容完全无关/无关内容），如果没有图片只有文字，则输出正常。严格只输出"正常"或"乱涂乱画"两个词之一，不要带句号、解释或其他任何内容。'
-
     parts.append(_prompt)
     parts.extend(_maybe_split(f"【题目】: {question_text}", use_image="question" in as_image))
     if analysis_text:
         parts.extend(_maybe_split(f"【整体解析】: {analysis_text}", use_image="analysis" in as_image))
     parts.extend(_maybe_split(f"【作答区域{slot_index}】对应的【标准答案】: {std_answer}", use_image="answer" in as_image))
 
-    # 学生作答：若 answer_type 表示图片（白板/拍照），则将 URL 单独作为 image_url
     ans_content = (student_answer or {}).get("content") or ""
     ans_type = (student_answer or {}).get("answer_type") or ""
     img_types = {"白板", "拍照", "板书", "图片"}
     if ans_type in img_types and ans_content.strip().startswith(("http://", "https://")):
-        parts.append(f"【作答区域{slot_index}】对应的【学生作答】:") 
+        parts.append(f"【作答区域{slot_index}】对应的【学生作答】:")
         parts.append(ans_content.strip())
     else:
         parts.extend(_maybe_split(f"【作答区域{slot_index}】对应的【学生作答】: {ans_content}", use_image=False))
@@ -171,13 +161,12 @@ async def _grade_slot(
     ocr_no_chinese: bool,
     ocr_min_length: int,
 ) -> dict:
-    """评测单个作答区域，返回结果字典。"""
     if "global_index" not in slot:
         raise ValueError("slot 缺少 global_index，无法定位作答区域")
     slot_idx = slot.get("global_index")
     ans_text = str((student_answer or {}).get("content") or "").strip()
     if not ans_text:
-        print(f"[slot_grading] 空作答跳过判分: global_index={slot_idx}")
+        print(f"[slot_grading_v2] 空作答跳过判分: global_index={slot_idx}")
         return {
             "global_index": slot.get("global_index"),
             "sub_question_index": slot.get("sub_question_index"),
@@ -202,7 +191,9 @@ async def _grade_slot(
         ocr_min_length=ocr_min_length,
     )
     prompt = build_task_prompt(int(slot_idx))
+
     start = time.time()
+
     def _preprocessor(resp):
         if isinstance(resp, dict):
             return resp.get("content") or ""
@@ -224,7 +215,6 @@ async def _grade_slot(
         max_retries=2,
     )
 
-    # 胡乱作答判定
     scribble_content = ""
     if ans_text.strip().startswith(("http://", "https://")):
         scribble_parts = _build_parts_for_scribble(
@@ -236,10 +226,12 @@ async def _grade_slot(
             as_image=as_image,
         )
         scribble_prompt = '请判断学生作答是否为胡乱作答（乱涂乱画/无关内容）。严格只输出"正常"或"乱涂乱画"两个词之一，不要带句号、解释或其他任何内容。'
+
         def _pre_scribble(resp):
             if isinstance(resp, dict):
                 return resp.get("content") or ""
             return resp or ""
+
         def _val_scribble(text: str):
             enums = ("正常", "乱涂乱画")
             matches = [lbl for lbl in enums if text.strip() == lbl]
@@ -248,6 +240,7 @@ async def _grade_slot(
             if len(matches) == 0:
                 return False, f"未找到合法标签，期望之一: {list(enums)}"
             return False, f"匹配到多个标签: {matches}"
+
         scribble_raw = await retry_with_validator(
             lambda: client.call_multi_image_model_async(parts=scribble_parts, prompt=scribble_prompt, extra_body=doubao_think_extra_body(thinking)),
             validator=_val_scribble,
@@ -259,7 +252,6 @@ async def _grade_slot(
     duration = round(time.time() - start, 3)
     content = raw.get("content") if isinstance(raw, dict) else raw
     reasoning = raw.get("reasoning_content") if isinstance(raw, dict) else None
-    # 严格匹配标签，避免“部分正确”同时命中“正确”导致误判
     for candidate in ("部分正确", "正确", "错误"):
         if content.strip() == candidate:
             label = candidate
@@ -291,11 +283,6 @@ async def evaluate_record(
     ocr_no_chinese: bool = True,
     ocr_min_length: int = 0,
 ) -> dict:
-    """并发评测一个作答记录，返回字典结果。
-
-    question: QuestionRepository.fetch(...) 的返回值（需包含 slots）
-    student_answers: 按 slots 全局顺序排列的作答内容列表
-    """
     client = get_llm_client(model_config.get("model"), "ark" if model_config.get("type") == "doubao" else model_config.get("vendor"))
     as_image = as_image or set()
     slots = question.get("slots") or []
@@ -332,3 +319,4 @@ async def evaluate_record(
         "analysis_text": question.get("analysis_text", ""),
         "duration": total_duration,
     }
+

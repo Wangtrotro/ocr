@@ -65,13 +65,6 @@ resolve_run_dir() {
     fi
   fi
 
-  # 兼容旧目录结构：当 result/.latest 不可用时，回退到 runs/<exp_name>
-  local legacy_dir="runs/${exp_name}"
-  if [[ -f "${legacy_dir}/summary.csv" && -d "${legacy_dir}/results" ]]; then
-    echo "${legacy_dir}"
-    return
-  fi
-
   echo "[exp] 未找到可评估目录，请先运行 scripts/run.sh" >&2
   exit 1
 }
@@ -100,7 +93,7 @@ run_experiment() {
   echo "[exp][run] 输出目录: ${run_dir}"
 
   local cmd=(
-    uv run python -m experiments.runner
+    uv run python -m src.obg.experiments.runner
     --dataset "${DATASET}"
     --question-storage "${QUESTION_STORAGE}"
     --output-dir "${result_root}"
@@ -165,14 +158,14 @@ eval_experiment() {
 
   if [[ "${MERGE_MODE}" == "step6" ]]; then
     require_var "MERGE_DATASET"
-    uv run python -m data_process.step6_merge_and_validate \
+    uv run python -m src.obg.data_process.step6_merge_and_validate \
       --run-dir "${run_dir}" \
       --human-label "${HUMAN_LABEL}" \
       --dataset "${MERGE_DATASET}" \
       --output "${merged_csv}"
   elif [[ "${MERGE_MODE}" == "merge1128" ]]; then
     local merge_cmd=(
-      uv run python -m scripts.process_eval_data.merge_run_with_labels_1128
+      uv run python -m src.obg.data_process.merge_run_with_labels_1128
       --run-dir "${run_dir}"
       --human-label "${HUMAN_LABEL}"
       --output "${merged_csv}"
@@ -186,31 +179,28 @@ eval_experiment() {
     exit 1
   fi
 
-  uv run python -m metric.compute_metrics \
+  uv run python -m src.obg.metrics.compute_metrics \
     --merged "${merged_csv}" \
     --run-dir "${run_dir}" \
     --output-json "${run_dir}/eval_result/metrics.json" \
     --output-csv "${run_dir}/eval_result/metrics_summary.csv" \
     --confusion-dir "${run_dir}/eval_result/confusion_matrix"
 
-  if [[ "${ENABLE_MARKDOWN_REPORT:-1}" == "1" ]]; then
-    uv run python -m rendering.eval_result_markdown_render \
-      --run-dir "${run_dir}" \
-      --output "${run_dir}/eval_result/report.md" \
-      --title "${report_title}"
-  fi
-
-  local html_cmd=(
-    uv run python -m rendering.eval_result_html_render
+  local eval_report_cmd=(
+    uv run python -m src.obg.reporting.eval_report
     --run-dir "${run_dir}"
     --merged "${merged_csv}"
-    --output "${run_dir}/eval_result/report.html"
+    --output-md "${run_dir}/eval_result/report.md"
+    --output-html "${run_dir}/eval_result/report.html"
     --title "${report_title}"
   )
   if [[ "${ENABLE_PER_SUBJECT_EXCLUDE:-1}" == "1" ]]; then
-    html_cmd+=(--per-subject-exclude)
+    eval_report_cmd+=(--per-subject-exclude)
   fi
-  "${html_cmd[@]}"
+  if [[ "${ENABLE_MARKDOWN_REPORT:-1}" != "1" ]]; then
+    eval_report_cmd+=(--format html)
+  fi
+  "${eval_report_cmd[@]}"
 
   echo "[exp][eval] 完成: ${run_dir}/eval_result"
 }
