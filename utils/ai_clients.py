@@ -42,6 +42,8 @@ def auto_max_tokens(model: str) -> int:
     elif model.startswith("doubao"):
         if model == "doubao-seed-1-8-251215":
             return 64_000
+        if model == "doubao-seed-2-0-pro-260215":
+            return 128_000
         return 12_288    
     else:
         return DEFAULT_MAX_TOKENS
@@ -63,6 +65,7 @@ class ProviderContentBlockedError(Exception):
 
 class ModelNames:
     # 使用字符串常量替代Enum
+    GEMINI_3_1_PRO = "gemini-3.1-pro-preview"
     GEMINI_2_5_PRO = "gemini-2.5-pro"
     GEMINI_2_5_FLASH = "gemini-2.5-flash"
     GEMINI_2_0_FLASH = "gemini-2.0-flash-001"
@@ -74,9 +77,11 @@ class ModelNames:
     DOUBAO_1_5 = "doubao-1-5-pro-32k-250115"
     DOUBAO_1_5_VISION = "doubao-1.5-vision-pro-250328"
     DOUBAO_1_6 = "doubao-seed-1-6-250615"
+    DOUBAO_1_6_VISION = "doubao-seed-1-6-vision-250815"
     DOUBAO_1_6_THINKING = "doubao-seed-1-6-thinking-250615"    
     DOUBAO_1_6_251015 = "doubao-seed-1-6-251015"    
     DOUBAO_1_8_251215 = "doubao-seed-1-8-251215"
+    DOUBAO_2_0_PRO_260215 = "doubao-seed-2-0-pro-260215"
 
     @staticmethod
     def to_open_router_name(model: str) -> str:
@@ -147,30 +152,30 @@ class BaseLLMClient(ABC):
 class LLMMixin:
     """提供便捷方法的Mixin"""
     
-    def call_text_model(self, prompt: str, max_tokens: int = DEFAULT_MAX_TOKENS, extra_body: dict = {}) -> str:
+    def call_text_model(self, prompt: str, max_tokens: int | None = None, extra_body: dict = {}) -> str:
         """调用文本模型"""
         return self._call_multi_parts_model([prompt], max_tokens, extra_body)
     
-    async def call_text_model_async(self, prompt: str, max_tokens: int = DEFAULT_MAX_TOKENS, extra_body: dict = {}) -> str:
+    async def call_text_model_async(self, prompt: str, max_tokens: int | None = None, extra_body: dict = {}) -> str:
         """异步调用文本模型"""
         return await self._call_multi_parts_model_async([prompt], max_tokens, extra_body)
 
-    def call_image_model(self, image: PILImage.Image, prompt: str, max_tokens: int = DEFAULT_MAX_TOKENS, extra_body: dict = {}) -> str:
+    def call_image_model(self, image: PILImage.Image, prompt: str, max_tokens: int | None = None, extra_body: dict = {}) -> str:
         """调用图像模型"""
         return self._call_multi_parts_model([image, prompt], max_tokens, extra_body)
     
-    async def call_image_model_async(self, image: PILImage.Image, prompt: str, max_tokens: int = DEFAULT_MAX_TOKENS, extra_body: dict = {}) -> str:
+    async def call_image_model_async(self, image: PILImage.Image, prompt: str, max_tokens: int | None = None, extra_body: dict = {}) -> str:
         """异步调用图像模型"""
         return await self._call_multi_parts_model_async([image, prompt], max_tokens, extra_body)
     
-    def call_multi_image_model(self, parts: List[Union[PILImage.Image, str]], prompt: str, max_tokens: int = DEFAULT_MAX_TOKENS, extra_body: dict = {}) -> str:
+    def call_multi_image_model(self, parts: List[Union[PILImage.Image, str]], prompt: str, max_tokens: int | None = None, extra_body: dict = {}) -> str:
         """调用多图像模型"""
         res = self._call_multi_parts_model([*parts, prompt], max_tokens, extra_body)
         if isinstance(res, dict):
             return res
         return {"content": res, "reasoning_content": None}
 
-    async def call_multi_image_model_async(self, parts: List[Union[PILImage.Image, str]], prompt: str, max_tokens: int = DEFAULT_MAX_TOKENS, extra_body: dict = {}) -> str:
+    async def call_multi_image_model_async(self, parts: List[Union[PILImage.Image, str]], prompt: str, max_tokens: int | None = None, extra_body: dict = {}) -> str:
         """异步调用多图像模型"""
         res = await self._call_multi_parts_model_async([*parts, prompt], max_tokens, extra_body)
         if isinstance(res, dict):

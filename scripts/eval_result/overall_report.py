@@ -12,14 +12,11 @@
       --runs exp_clean_asimg_answer \
       --runs exp_clean_plain \
       --runs exp_keephtml_asimg_answer_analysis \
-      --runs exp_keephtml_asimg_answer_analysis_OcrNoCn_OcrMin100 \
-      --runs exp_keephtml_asimg_answer_analysis_OcrAllowCn_OcrMin100 \
-      --runs exp_keephtml_asimg_answer_analysis_OcrNoCn_OcrMin5 \
-      --runs exp_keephtml_asimg_answer_analysis_ImageShotV1 \
       --runs exp_keephtml_asimg_answer_analysis_doubao_1_6_think \
       --runs exp_keephtml_asimg_answer_analysis_doubao_1_8_think \
       --runs exp_keephtml_asimg_answer_analysis_doubao_1_6 \
       --runs exp_keephtml_asimg_answer_analysis_doubao_1_8 \
+      --runs exp_keephtml_asimg_answer_analysis_doubao_2_0 
 """
 
 from __future__ import annotations

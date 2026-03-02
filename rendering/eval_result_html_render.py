@@ -70,6 +70,9 @@ def _normalize_bool(series: pd.Series) -> pd.Series:
 
 def _load_merged(path: Path) -> pd.DataFrame:
     df = pd.read_csv(path, encoding="utf-8")
+    # 兼容不同流程下的字段命名，统一到渲染入口需要的语义列
+    if "model_result_normalized" not in df.columns and "model_result" in df.columns:
+        df["model_result_normalized"] = df["model_result"]
     required = [
         "subject",
         "human_label_correct_normalized",

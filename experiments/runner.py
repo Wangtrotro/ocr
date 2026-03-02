@@ -14,6 +14,8 @@ from question_bank.repository import QuestionRepository
 from utils.ai_clients import get_llm_client
 from workflows.slot_grading import evaluate_record as evaluate_record_v1
 from workflows.slot_grading_v2 import evaluate_record as evaluate_record_v2
+from workflows.slot_grading_v3 import evaluate_record as evaluate_record_v3
+from workflows.slot_grading_download_and_convert import evaluate_record as evaluate_record_download_and_convert
 
 BASE_DIR = Path(__file__).resolve().parents[1]
 
@@ -46,6 +48,10 @@ def run_experiment(config: Dict[str, Any], *, base_dir: Path | None = None) -> P
     run_dir.mkdir(parents=True, exist_ok=True)
 
     limit = config.get("limit")
+    requested_concurrency = int(config.get("concurrency") or 4)
+    if requested_concurrency <= 0:
+        raise ValueError(f"concurrency 必须大于 0，当前值: {requested_concurrency}")
+    print(f"  - answer_record 并发数: {requested_concurrency}")
 
     # [step2] 加载CSV记录并按 answer_record_id 聚合
     print("# [step2] 加载数据记录")
@@ -79,7 +85,7 @@ def run_experiment(config: Dict[str, Any], *, base_dir: Path | None = None) -> P
             ]
             print(f"  rows: {json.dumps(row_brief, ensure_ascii=False)}")
 
-        sem = asyncio.Semaphore(2)
+        sem = asyncio.Semaphore(requested_concurrency)
 
         for case in cases:
             try:
@@ -98,7 +104,19 @@ def run_experiment(config: Dict[str, Any], *, base_dir: Path | None = None) -> P
                     print(f"-> {case['answer_record_id']} qid={case['question_id']} slot_keys={slot_keys} row_keys={row_keys}")
                     try:
                         wf = str(config.get("workflow_version") or "v1")
-                        evaluator = evaluate_record_v2 if wf == "v2" else evaluate_record_v1
+                        evaluator = (
+                            evaluate_record_v3
+                            if wf == "v3"
+                            else (
+                                evaluate_record_v2
+                                if wf == "v2"
+                                else (
+                                    evaluate_record_download_and_convert
+                                    if wf == "download_and_convert"
+                                    else evaluate_record_v1
+                                )
+                            )
+                        )
                         result = await evaluator(
                             model_config=config["model"],
                             question=question,
@@ -276,6 +294,7 @@ def _map_student_answers(question: dict, rows: list[dict]) -> list[dict]:
         answers[slot_map[key]] = {
             "content": (row.get("space_content") or ""),
             "answer_type": (row.get("space_answer_type") or "").strip(),
+            "white_board_content": (row.get("white_board_content") or "").strip(),
             "label": (row.get("space_label") or "").strip(),
         }
     return answers
@@ -297,8 +316,8 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--workflow-version",
         default="v1",
-        choices=["v1", "v2"],
-        help="workflow 版本：v1=原始流程；v2=在 v1 基础上增加“欺骗作答判错”规则（默认 v1）",
+        choices=["v1", "v2", "v3", "download_and_convert"],
+        help="workflow 版本：v1=原始流程；v2=增加“欺骗作答判错”；v3=白板轨迹重建；download_and_convert=下载 URL 图并转白底 RGB 后以 base64 传模型（默认 v1）",
     )
     parser.add_argument(
         "--as-image",

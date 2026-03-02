@@ -104,7 +104,7 @@ def _build_parts(
     ans_content = (student_answer or {}).get("content") or ""
     ans_type = (student_answer or {}).get("answer_type") or ""
     placeholder_hit = bool(student_placeholder) and ans_content.strip() == student_placeholder.strip()
-    img_types = {"白板", "拍照"}
+    img_types = {"白板", "拍照", "板书", "图片"}
     if placeholder_hit:
         parts.append(f"【作答区域{slot_index}】对应的【学生作答】: ")
         parts.append(student_placeholder)
@@ -150,7 +150,7 @@ def _build_parts_for_scribble(
     # 学生作答：若 answer_type 表示图片（白板/拍照），则将 URL 单独作为 image_url
     ans_content = (student_answer or {}).get("content") or ""
     ans_type = (student_answer or {}).get("answer_type") or ""
-    img_types = {"白板", "拍照"}
+    img_types = {"白板", "拍照", "板书", "图片"}
     if ans_type in img_types and ans_content.strip().startswith(("http://", "https://")):
         parts.append(f"【作答区域{slot_index}】对应的【学生作答】:") 
         parts.append(ans_content.strip())
@@ -175,6 +175,21 @@ async def _grade_slot(
     if "global_index" not in slot:
         raise ValueError("slot 缺少 global_index，无法定位作答区域")
     slot_idx = slot.get("global_index")
+    ans_text = str((student_answer or {}).get("content") or "").strip()
+    if not ans_text:
+        print(f"[slot_grading] 空作答跳过判分: global_index={slot_idx}")
+        return {
+            "global_index": slot.get("global_index"),
+            "sub_question_index": slot.get("sub_question_index"),
+            "blank_index": slot.get("blank_index"),
+            "result": "错误",
+            "raw_response": "SKIPPED_EMPTY_ANSWER",
+            "reasoning_content": None,
+            "nonsense_result": "",
+            "duration": 0.0,
+            "gold_label": (student_answer or {}).get("label", ""),
+        }
+
     parts = _build_parts(
         question.get("question_text", ""),
         question.get("analysis_text", ""),
@@ -211,7 +226,6 @@ async def _grade_slot(
 
     # 胡乱作答判定
     scribble_content = ""
-    ans_text = (student_answer or {}).get("content") or ""
     if ans_text.strip().startswith(("http://", "https://")):
         scribble_parts = _build_parts_for_scribble(
             question.get("question_text", ""),

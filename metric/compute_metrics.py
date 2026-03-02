@@ -32,7 +32,7 @@ def _require_columns(df: pd.DataFrame, required: List[str]) -> None:
 
 def _strip_strings(df: pd.DataFrame) -> pd.DataFrame:
     """去掉字符串字段的首尾空白。"""
-    return df.applymap(lambda x: x.strip() if isinstance(x, str) else x)
+    return df.map(lambda x: x.strip() if isinstance(x, str) else x)
 
 
 def _normalize_correct_label(series: pd.Series, source: str) -> pd.Series:
@@ -67,6 +67,11 @@ def _load_merged(path: Path) -> pd.DataFrame:
     """
     df = pd.read_csv(path, encoding="utf-8")
     df = _strip_strings(df)
+    # 兼容 data_process.step6_merge_and_validate 的列名
+    if "model_result_normalized" not in df.columns and "model_result" in df.columns:
+        df["model_result_normalized"] = df["model_result"]
+    if "model_nonsense_result" not in df.columns and "nonsense_result" in df.columns:
+        df["model_nonsense_result"] = df["nonsense_result"]
     required = [
         "answer_record_id",
         "question_id",
