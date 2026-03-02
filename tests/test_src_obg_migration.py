@@ -50,6 +50,7 @@ class SrcObgMigrationTests(unittest.TestCase):
             "src.obg.data_process.step6_merge_and_validate",
             "src.obg.metrics.compute_metrics",
             "src.obg.reporting.eval_report",
+            "src.obg.reporting.overall_report",
             "src.obg.reporting.run_report",
         ]
         for module in modules:
@@ -70,7 +71,7 @@ class SrcObgMigrationTests(unittest.TestCase):
     def test_no_legacy_module_path_in_run_chain(self) -> None:
         targets = [
             REPO_ROOT / "runs/_common/experiment_common.sh",
-            REPO_ROOT / "run.md",
+            REPO_ROOT / "scripts/run.md",
             REPO_ROOT / "scripts/migrate_runs_layout.py",
         ]
         legacy_keywords = [
@@ -171,6 +172,43 @@ class SrcObgMigrationTests(unittest.TestCase):
             report_result = subprocess.run(report_cmd, cwd=REPO_ROOT, capture_output=True, text=True, check=False)
             self.assertEqual(report_result.returncode, 0, msg=report_result.stderr)
             self.assertTrue(report_html.exists())
+
+    def test_overall_report_with_latest_run_layout(self) -> None:
+        with TemporaryDirectory(prefix="src-obg-overall-") as tmp_dir:
+            tmp_root = Path(tmp_dir)
+            runs_root = tmp_root / "runs"
+            output_csv = tmp_root / "overall_report.csv"
+
+            for exp_name, run_id, acc in [("exp_a", "r001", "1.0"), ("exp_b", "r777", "0.5")]:
+                run_dir = runs_root / exp_name / "result" / run_id
+                eval_dir = run_dir / "eval_result"
+                eval_dir.mkdir(parents=True, exist_ok=True)
+                (runs_root / exp_name / "result" / ".latest").write_text(run_id, encoding="utf-8")
+                (eval_dir / "metrics_summary.csv").write_text(
+                    "subject,group,accuracy,support\n"
+                    f"overall,overall,{acc},10\n",
+                    encoding="utf-8",
+                )
+
+            cmd = [
+                sys.executable,
+                "-m",
+                "src.obg.reporting.overall_report",
+                "--runs-root",
+                str(runs_root),
+                "--runs",
+                "exp_a",
+                "--runs",
+                "exp_b",
+                "--output",
+                str(output_csv),
+            ]
+            result = subprocess.run(cmd, cwd=REPO_ROOT, capture_output=True, text=True, check=False)
+            self.assertEqual(result.returncode, 0, msg=result.stderr)
+            self.assertTrue(output_csv.exists())
+            text = output_csv.read_text(encoding="utf-8")
+            self.assertIn("exp_a", text)
+            self.assertIn("exp_b", text)
 
 
 if __name__ == "__main__":
