@@ -71,8 +71,7 @@ class SrcObgMigrationTests(unittest.TestCase):
     def test_no_legacy_module_path_in_run_chain(self) -> None:
         targets = [
             REPO_ROOT / "runs/_common/experiment_common.sh",
-            REPO_ROOT / "scripts/run.md",
-            REPO_ROOT / "scripts/migrate_runs_layout.py",
+            REPO_ROOT / "README.md",
         ]
         legacy_keywords = [
             "python -m experiments.runner",

@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 from PIL import Image, ImageDraw
 try:
-    from render_module.modeling import MODELING_CONFIG, apply_geometry_modeling
+    from src.obg.infra.whiteboard_render.modeling import MODELING_CONFIG, apply_geometry_modeling
 except ModuleNotFoundError:
     from modeling import MODELING_CONFIG, apply_geometry_modeling
 

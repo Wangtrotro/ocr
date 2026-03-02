@@ -2,7 +2,7 @@
 
 v3 基于 v1，主要变化：
 1. 当存在 white_board_content 时，优先拉取轨迹 JSON；
-2. 使用 render_module.render.render_whiteboard_png 做 modeling + matplotlib 渲染；
+2. 使用 src.obg.infra.whiteboard_render.render_whiteboard_png 做 modeling + matplotlib 渲染；
 3. 将渲染后的图片（而不是原始预览 URL）送入多模态模型。
 """
 
@@ -18,7 +18,7 @@ from typing import Any, List
 import requests
 from PIL import Image as PILImage
 
-from render_module.render import render_whiteboard_png
+from src.obg.infra.whiteboard_render.render import render_whiteboard_png
 from src.obg.infra.ai_clients import doubao_think_extra_body, get_llm_client
 from src.obg.infra.ai_clients import retry_with_validator
 from src.obg.infra.huanyuan_ocr import ocr

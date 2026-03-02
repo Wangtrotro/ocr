@@ -18,7 +18,7 @@ from typing import Any, Dict, List, Tuple, Union
 
 import matplotlib.pyplot as plt
 try:
-    from render_module.modeling import MODELING_CONFIG, apply_geometry_modeling
+    from src.obg.infra.whiteboard_render.modeling import MODELING_CONFIG, apply_geometry_modeling
 except ModuleNotFoundError:
     from modeling import MODELING_CONFIG, apply_geometry_modeling
 

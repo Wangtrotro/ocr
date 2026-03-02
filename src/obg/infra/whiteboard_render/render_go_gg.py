@@ -3,11 +3,11 @@ Python -> Go（gg）渲染封装
 
 用途：
     - 从仓库根目录运行
-    - 自动构建 ./render_module/go_render 的 Go 二进制（缓存到 ./render_module/go_render/.build/）
+    - 自动构建 ./src/obg/infra/whiteboard_render/go_render 的 Go 二进制（缓存到 ./src/obg/infra/whiteboard_render/go_render/.build/）
     - 调用 Go 渲染器：whiteboard.json -> PNG
 
 输入示例：
-    uv run python render_module/render_go_gg.py whiteboard.json out_go_gg.png --pad 36 --smooth-iters 2
+    uv run python -m src.obg.infra.whiteboard_render.render_go_gg whiteboard.json out_go_gg.png --pad 36 --smooth-iters 2
 
 输出示例：
     生成 out_go_gg.png，并在控制台打印 Go 渲染日志。
@@ -36,10 +36,10 @@ def _ensure_go_renderer_binary(*, rebuild: bool) -> Path:
         rebuild=False
 
     输出示例：
-        Path("render_module/go_render/.build/render_gg")
+        Path("src/obg/infra/whiteboard_render/go_render/.build/render_gg")
     """
     root = _repo_root()
-    go_dir = root / "render_module" / "go_render"
+    go_dir = root / "src" / "obg" / "infra" / "whiteboard_render" / "go_render"
     if not go_dir.exists():
         raise FileNotFoundError(f"缺少目录：{go_dir}（请确认已创建 Go 渲染模块）")
 
