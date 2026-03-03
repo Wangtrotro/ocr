@@ -17,6 +17,19 @@ from src.obg.workflows.slot_grading_v3 import evaluate_record as evaluate_record
 from src.obg.workflows.slot_grading_download_and_convert import evaluate_record as evaluate_record_download_and_convert
 
 BASE_DIR = Path.cwd()
+EVALUATOR_BY_WORKFLOW = {
+    "v1": evaluate_record_v1,
+    "v2": evaluate_record_v2,
+    "v3": evaluate_record_v3,
+    "download_and_convert": evaluate_record_download_and_convert,
+}
+
+
+def _resolve_evaluator(workflow_version: str):
+    evaluator = EVALUATOR_BY_WORKFLOW.get(workflow_version)
+    if evaluator is None:
+        raise ValueError(f"不支持的 workflow_version: {workflow_version}")
+    return evaluator
 
 def run_experiment(config: Dict[str, Any], *, base_dir: Path | None = None) -> Path:
     """运行实验核心逻辑（按预设实验名称生成的配置）。
@@ -51,6 +64,10 @@ def run_experiment(config: Dict[str, Any], *, base_dir: Path | None = None) -> P
     if requested_concurrency <= 0:
         raise ValueError(f"concurrency 必须大于 0，当前值: {requested_concurrency}")
     print(f"  - answer_record 并发数: {requested_concurrency}")
+    failure_retries = int(config.get("failure_retries") or 1)
+    if failure_retries < 0:
+        raise ValueError(f"failure_retries 不能小于 0，当前值: {failure_retries}")
+    print(f"  - 单条失败自动重试次数: {failure_retries}")
 
     # [step2] 加载CSV记录并按 answer_record_id 聚合
     print("# [step2] 加载数据记录")
@@ -101,40 +118,40 @@ def run_experiment(config: Dict[str, Any], *, base_dir: Path | None = None) -> P
                     slot_keys = [(int(s.get("sub_question_index") or 0), int(s.get("blank_index") or 0)) for s in (question.get("slots") or [])]
                     row_keys = [(int(r.get("sub_question_index") or 0), int(r.get("space_index") or 0)) for r in case["rows"]]
                     print(f"-> {case['answer_record_id']} qid={case['question_id']} slot_keys={slot_keys} row_keys={row_keys}")
-                    try:
-                        wf = str(config.get("workflow_version") or "v1")
-                        evaluator = (
-                            evaluate_record_v3
-                            if wf == "v3"
-                            else (
-                                evaluate_record_v2
-                                if wf == "v2"
-                                else (
-                                    evaluate_record_download_and_convert
-                                    if wf == "download_and_convert"
-                                    else evaluate_record_v1
-                                )
+                    wf = str(config.get("workflow_version") or "v1")
+                    evaluator = _resolve_evaluator(wf)
+                    total_attempts = failure_retries + 1
+                    for attempt in range(1, total_attempts + 1):
+                        try:
+                            result = await evaluator(
+                                model_config=config["model"],
+                                question=question,
+                                student_answers=student_answers,
+                                subject_name=case.get("subject_name", ""),
+                                thinking=thinking,
+                                as_image=set(config.get("as_image") or []),
+                                enable_ocr=config.get("enable_ocr", False),
+                                ocr_no_chinese=config.get("ocr_no_chinese", True),
+                                ocr_min_length=config.get("ocr_min_length", 0),
                             )
-                        )
-                        result = await evaluator(
-                            model_config=config["model"],
-                            question=question,
-                            student_answers=student_answers,
-                            subject_name=case.get("subject_name", ""),
-                            thinking=thinking,
-                            as_image=set(config.get("as_image") or []),
-                            enable_ocr=config.get("enable_ocr", False),
-                            ocr_no_chinese=config.get("ocr_no_chinese", True),
-                            ocr_min_length=config.get("ocr_min_length", 0),
-                        )
-                        result["answer_record_id"] = case["answer_record_id"]
-                        _save_result(result, results_dir)
-                        _append_summary(summary_rows, result)
-                        metrics["processed"] += 1
-                        print(f"✓ {case['answer_record_id']} -> ok")
-                    except Exception as exc_inner:  # noqa: BLE001
-                        metrics["errors"] += 1
-                        print(f"✗ {case['answer_record_id']} 执行失败: {exc_inner}")
+                            result["answer_record_id"] = case["answer_record_id"]
+                            _save_result(result, results_dir)
+                            _append_summary(summary_rows, result)
+                            metrics["processed"] += 1
+                            if attempt == 1:
+                                print(f"✓ {case['answer_record_id']} -> ok")
+                            else:
+                                print(f"✓ {case['answer_record_id']} -> ok (retry={attempt - 1})")
+                            break
+                        except Exception as exc_inner:  # noqa: BLE001
+                            if attempt < total_attempts:
+                                print(
+                                    f"! {case['answer_record_id']} 第{attempt}次执行失败: {type(exc_inner).__name__}: {exc_inner}，准备重试"
+                                )
+                                await asyncio.sleep(min(2 * attempt, 5))
+                                continue
+                            metrics["errors"] += 1
+                            print(f"✗ {case['answer_record_id']} 执行失败(已重试{failure_retries}次): {exc_inner}")
 
             async_tasks.append(run_case())
 
@@ -308,6 +325,7 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--output-dir", default="runs", help="输出根目录")
     parser.add_argument("--limit", type=int, help="仅处理前 N 条记录")
     parser.add_argument("--concurrency", type=int, default=4, help="并发线程数")
+    parser.add_argument("--failure-retries", type=int, default=1, help="单条 answer_record 失败后自动重试次数（默认 1）")
     parser.add_argument("--name", help="运行名称，默认使用时间戳")
     parser.add_argument("--model-name", default="doubao-seed-1-6-251015", help="模型名称，含 doubao 则自动用 ark，否则 openrouter")
     parser.add_argument("--enable-doubao-thinking", action="store_true", help="豆包模型是否开启 thinking（仅 doubao 有效）")
@@ -338,6 +356,7 @@ def main() -> None:
         "output_dir": args.output_dir,
         "limit": args.limit,
         "concurrency": args.concurrency,
+        "failure_retries": args.failure_retries,
         "name": args.name,
         "model": {
             "model": args.model_name,

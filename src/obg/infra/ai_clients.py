@@ -2,10 +2,12 @@ import base64
 import io
 import os
 from abc import ABC, abstractmethod
+from pathlib import Path
 from typing import List, Union
 
 import logging
 import openai
+from dotenv import load_dotenv
 
 try:
     from google import genai
@@ -29,6 +31,20 @@ except ImportError:  # pragma: no cover - optional dependency
     PILImage = None
 
 DEFAULT_MAX_TOKENS = 12288
+_DOTENV_LOADED = False
+
+
+def _load_dotenv_once() -> None:
+    global _DOTENV_LOADED
+    if _DOTENV_LOADED:
+        return
+    dotenv_path = Path.cwd() / ".env"
+    loaded = load_dotenv(dotenv_path=dotenv_path, override=False)
+    if loaded:
+        logger.info(f"已加载环境变量文件: {dotenv_path}")
+    else:
+        logger.info(f"未找到 .env 文件，继续使用系统环境变量: {dotenv_path}")
+    _DOTENV_LOADED = True
 
 def auto_max_tokens(model: str) -> int:
     if model.startswith("gemini"):
@@ -42,6 +58,10 @@ def auto_max_tokens(model: str) -> int:
     elif model.startswith("doubao"):
         if model == "doubao-seed-1-8-251215":
             return 64_000
+        if model == "doubao-seed-2-0-lite-260215":
+            return 128_000
+        if model == "doubao-seed-2-0-mini-260215":
+            return 128_000
         if model == "doubao-seed-2-0-pro-260215":
             return 128_000
         return 12_288    
@@ -81,6 +101,8 @@ class ModelNames:
     DOUBAO_1_6_THINKING = "doubao-seed-1-6-thinking-250615"    
     DOUBAO_1_6_251015 = "doubao-seed-1-6-251015"    
     DOUBAO_1_8_251215 = "doubao-seed-1-8-251215"
+    DOUBAO_2_0_LITE_260215 = "doubao-seed-2-0-lite-260215"
+    DOUBAO_2_0_MINI_260215 = "doubao-seed-2-0-mini-260215"
     DOUBAO_2_0_PRO_260215 = "doubao-seed-2-0-pro-260215"
 
     @staticmethod
@@ -102,6 +124,7 @@ class ModelNames:
             return model
 
 def get_llm_client(model: str, vendor: str = None) -> "LLMMixin":
+    _load_dotenv_once()
     if vendor is None:
         # 自动识别供应商，默认是openrouter
         if model.startswith("doubao"):
@@ -281,11 +304,19 @@ class OpenAICompatibleClient(BaseLLMClient, LLMMixin):
                 max_tokens=max_tokens,
                 extra_body=extra_body
             )
-            if response.choices[0].finish_reason != "stop":
-                logger.error(f"OpenAI模型非正常结束llm调用! 完成原因: {response.choices[0].finish_reason}, prompt: {messages}")
-                raise ProviderContentBlockedError(f"OpenAI模型非正常结束llm调用! 完成原因: {response.choices[0].finish_reason}")
-            else:
+            finish_reason = response.choices[0].finish_reason
+            if finish_reason == "stop":
                 logger.info(f"[async] 模型 {self.model} 完整响应: {response}")
+            elif finish_reason == "length":
+                # length 视为可返回结果：保留响应并记录告警，避免整条记录进入 error
+                logger.warning(
+                    f"OpenAI模型返回 length，按正常结果返回: model={self.model}, "
+                    f"finish_reason={finish_reason}, usage={getattr(response, 'usage', None)}"
+                )
+                logger.info(f"[async] 模型 {self.model} length 截断响应: {response}")
+            else:
+                logger.error(f"OpenAI模型非正常结束llm调用! 完成原因: {finish_reason}, prompt: {messages}")
+                raise ProviderContentBlockedError(f"OpenAI模型非正常结束llm调用! 完成原因: {finish_reason}")
             msg = response.choices[0].message
             reasoning = getattr(msg, "reasoning_content", None)
             return {"content": msg.content, "reasoning_content": reasoning}
