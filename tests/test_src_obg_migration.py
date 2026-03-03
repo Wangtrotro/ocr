@@ -16,6 +16,7 @@ class SrcObgMigrationTests(unittest.TestCase):
     """src/obg 结构迁移的核心回归测试。"""
 
     def test_resolve_path_with_repo_base_dir(self) -> None:
+        # 校验路径解析规则：相对路径必须以仓库根作为基准，绝对路径保持不变。
         base_dir = Path("/tmp/repo-root")
         resolved = _resolve_path("data/input.csv", base_dir)
         self.assertEqual(resolved, base_dir / "data/input.csv")
@@ -25,6 +26,7 @@ class SrcObgMigrationTests(unittest.TestCase):
         self.assertEqual(resolved_abs, abs_path)
 
     def test_map_student_answers_fail_fast_on_missing_slot(self) -> None:
+        # 校验 fail-fast：作答与题目 slots 不对齐时应直接抛错，而不是静默跳过。
         question = {
             "slots": [
                 {"sub_question_index": 0, "blank_index": 0},
@@ -43,6 +45,7 @@ class SrcObgMigrationTests(unittest.TestCase):
             _map_student_answers(question, rows)
 
     def test_key_modules_cli_help(self) -> None:
+        # 校验关键模块 CLI 可用性：保证主链路模块至少能正常解析参数并启动。
         modules = [
             "src.obg.experiments.runner",
             "src.obg.data_process.step1_prepare_and_sample",
@@ -69,6 +72,7 @@ class SrcObgMigrationTests(unittest.TestCase):
                 )
 
     def test_no_legacy_module_path_in_run_chain(self) -> None:
+        # 校验运行链路中无旧路径残留，避免迁移后误调用历史模块。
         targets = [
             REPO_ROOT / "runs/_common/experiment_common.sh",
             REPO_ROOT / "README.md",
@@ -91,6 +95,7 @@ class SrcObgMigrationTests(unittest.TestCase):
                 self.assertNotIn(keyword, text, msg=f"{target} 仍包含旧路径: {keyword}")
 
     def test_minimal_end_to_end_chain(self) -> None:
+        # 最小端到端回归：step6 合并 -> metrics 计算 -> report 渲染整链路可运行。
         with TemporaryDirectory(prefix="src-obg-e2e-") as tmp_dir:
             tmp_root = Path(tmp_dir)
             run_dir = tmp_root / "runs" / "demo"
@@ -112,16 +117,26 @@ class SrcObgMigrationTests(unittest.TestCase):
                 ),
                 encoding="utf-8",
             )
-            merged_csv = run_dir / "merged_with_labels_1128.csv"
+            dataset_csv = tmp_root / "eval_sample.csv"
+            dataset_csv.write_text(
+                (
+                    "answer_record_id,question_id,subject,sub_question_index,space_index,space_content,total_space_num,white_board_content\n"
+                    "ar1,q1,数学,0,0,,1,\n"
+                ),
+                encoding="utf-8",
+            )
+            merged_csv = run_dir / "merged_with_labels.csv"
 
             merge_cmd = [
                 sys.executable,
                 "-m",
-                "src.obg.data_process.merge_run_with_labels_1128",
+                "src.obg.data_process.step6_merge_and_validate",
                 "--run-dir",
                 str(run_dir),
                 "--human-label",
                 str(human_csv),
+                "--dataset",
+                str(dataset_csv),
                 "--output",
                 str(merged_csv),
             ]
@@ -173,6 +188,7 @@ class SrcObgMigrationTests(unittest.TestCase):
             self.assertTrue(report_html.exists())
 
     def test_overall_report_with_latest_run_layout(self) -> None:
+        # 校验 overall_report 按 result/.latest 约定读取最新 run 并完成汇总输出。
         with TemporaryDirectory(prefix="src-obg-overall-") as tmp_dir:
             tmp_root = Path(tmp_dir)
             runs_root = tmp_root / "runs"

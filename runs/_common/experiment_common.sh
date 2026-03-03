@@ -34,10 +34,56 @@ load_vars() {
   require_var "HUMAN_LABEL"
   require_var "MERGE_MODE"
 
+  # 兼容历史配置：merge1128 统一迁移到 step6
+  if [[ "${MERGE_MODE}" == "merge1128" ]]; then
+    echo "[exp] 检测到历史 MERGE_MODE=merge1128，已自动切换为 step6" >&2
+    MERGE_MODE="step6"
+    LEGACY_MERGE1128=1
+  else
+    LEGACY_MERGE1128=0
+  fi
+
   if [[ "${EXP_NAME}" != "${exp_name}" ]]; then
     echo "[exp] EXP_NAME 与目录不一致: EXP_NAME=${EXP_NAME}, dir=${exp_name}" >&2
     exit 1
   fi
+}
+
+resolve_merge_dataset() {
+  local run_dir="$1"
+
+  if [[ -n "${MERGE_DATASET:-}" ]]; then
+    echo "${MERGE_DATASET}"
+    return
+  fi
+
+  local config_path="${run_dir}/config.json"
+  if [[ ! -f "${config_path}" ]]; then
+    echo "[exp][eval] 缺少 MERGE_DATASET，且未找到配置文件: ${config_path}" >&2
+    exit 1
+  fi
+
+  local dataset_path
+  dataset_path="$(uv run python - "${config_path}" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+config_path = Path(sys.argv[1])
+payload = json.loads(config_path.read_text(encoding="utf-8"))
+dataset = str(payload.get("dataset") or "").strip()
+if not dataset:
+    raise ValueError(f"config.json 中缺少 dataset: {config_path}")
+print(dataset)
+PY
+)"
+
+  if [[ -z "${dataset_path}" ]]; then
+    echo "[exp][eval] 无法从 ${config_path} 解析 dataset" >&2
+    exit 1
+  fi
+
+  echo "${dataset_path}"
 }
 
 resolve_run_dir() {
@@ -142,10 +188,10 @@ eval_experiment() {
 
   local merged_filename="${MERGED_FILENAME:-}"
   if [[ -z "${merged_filename}" ]]; then
-    if [[ "${MERGE_MODE}" == "step6" ]]; then
-      merged_filename="merged_with_labels.csv"
-    else
+    if [[ "${LEGACY_MERGE1128:-0}" == "1" ]]; then
       merged_filename="merged_with_labels_1128.csv"
+    else
+      merged_filename="merged_with_labels.csv"
     fi
   fi
   local merged_csv="${run_dir}/${merged_filename}"
@@ -156,28 +202,19 @@ eval_experiment() {
   echo "[exp][eval] 合并模式: ${MERGE_MODE}"
   echo "[exp][eval] human_label: ${HUMAN_LABEL}"
 
-  if [[ "${MERGE_MODE}" == "step6" ]]; then
-    require_var "MERGE_DATASET"
-    uv run python -m src.obg.data_process.step6_merge_and_validate \
-      --run-dir "${run_dir}" \
-      --human-label "${HUMAN_LABEL}" \
-      --dataset "${MERGE_DATASET}" \
-      --output "${merged_csv}"
-  elif [[ "${MERGE_MODE}" == "merge1128" ]]; then
-    local merge_cmd=(
-      uv run python -m src.obg.data_process.merge_run_with_labels_1128
-      --run-dir "${run_dir}"
-      --human-label "${HUMAN_LABEL}"
-      --output "${merged_csv}"
-    )
-    if [[ -n "${MERGE_DATASET:-}" ]]; then
-      merge_cmd+=(--dataset "${MERGE_DATASET}")
-    fi
-    "${merge_cmd[@]}"
-  else
+  if [[ "${MERGE_MODE}" != "step6" ]]; then
     echo "[exp][eval] 未知 MERGE_MODE: ${MERGE_MODE}" >&2
     exit 1
   fi
+
+  local resolved_merge_dataset
+  resolved_merge_dataset="$(resolve_merge_dataset "${run_dir}")"
+  echo "[exp][eval] merge_dataset: ${resolved_merge_dataset}"
+  uv run python -m src.obg.data_process.step6_merge_and_validate \
+    --run-dir "${run_dir}" \
+    --human-label "${HUMAN_LABEL}" \
+    --dataset "${resolved_merge_dataset}" \
+    --output "${merged_csv}"
 
   uv run python -m src.obg.metrics.compute_metrics \
     --merged "${merged_csv}" \
