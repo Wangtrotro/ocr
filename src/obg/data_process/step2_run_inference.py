@@ -20,7 +20,12 @@ def main() -> None:
     parser.add_argument("--model-name", required=True, help="模型名")
     parser.add_argument("--enable-doubao-thinking", action="store_true", help="是否启用 thinking")
     parser.add_argument("--keep-raw-html", action="store_true", help="是否保留题干/解析原始 HTML")
-    parser.add_argument("--workflow-version", default="v1", choices=["v1", "v2"], help="workflow 版本")
+    parser.add_argument(
+        "--workflow-version",
+        default="v1",
+        choices=["v1", "v1_paddle_ocr_text", "v1_paddle_ocr_image", "v2", "v3", "download_and_convert"],
+        help="workflow 版本",
+    )
     parser.add_argument("--as-image", help="逗号分隔: question,answer,analysis")
     parser.add_argument("--enable-ocr", action="store_true", help="是否开启 OCR")
     parser.add_argument("--ocr-no-chinese", type=int, default=1, help="缺少中文是否触发 OCR 提示, 1/0")

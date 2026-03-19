@@ -12,6 +12,8 @@ import csv
 
 from src.obg.question_bank.repository import QuestionRepository
 from src.obg.workflows.slot_grading import evaluate_record as evaluate_record_v1
+from src.obg.workflows.slot_grading_v1_paddle_ocr_image import evaluate_record as evaluate_record_v1_paddle_ocr_image
+from src.obg.workflows.slot_grading_v1_paddle_ocr_text import evaluate_record as evaluate_record_v1_paddle_ocr_text
 from src.obg.workflows.slot_grading_v2 import evaluate_record as evaluate_record_v2
 from src.obg.workflows.slot_grading_v3 import evaluate_record as evaluate_record_v3
 from src.obg.workflows.slot_grading_download_and_convert import evaluate_record as evaluate_record_download_and_convert
@@ -19,6 +21,8 @@ from src.obg.workflows.slot_grading_download_and_convert import evaluate_record 
 BASE_DIR = Path.cwd()
 EVALUATOR_BY_WORKFLOW = {
     "v1": evaluate_record_v1,
+    "v1_paddle_ocr_text": evaluate_record_v1_paddle_ocr_text,
+    "v1_paddle_ocr_image": evaluate_record_v1_paddle_ocr_image,
     "v2": evaluate_record_v2,
     "v3": evaluate_record_v3,
     "download_and_convert": evaluate_record_download_and_convert,
@@ -64,7 +68,8 @@ def run_experiment(config: Dict[str, Any], *, base_dir: Path | None = None) -> P
     if requested_concurrency <= 0:
         raise ValueError(f"concurrency 必须大于 0，当前值: {requested_concurrency}")
     print(f"  - answer_record 并发数: {requested_concurrency}")
-    failure_retries = int(config.get("failure_retries") or 1)
+    failure_retries_cfg = config.get("failure_retries")
+    failure_retries = 1 if failure_retries_cfg is None else int(failure_retries_cfg)
     if failure_retries < 0:
         raise ValueError(f"failure_retries 不能小于 0，当前值: {failure_retries}")
     print(f"  - 单条失败自动重试次数: {failure_retries}")
@@ -333,8 +338,8 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--workflow-version",
         default="v1",
-        choices=["v1", "v2", "v3", "download_and_convert"],
-        help="workflow 版本：v1=原始流程；v2=增加“欺骗作答判错”；v3=白板轨迹重建；download_and_convert=下载 URL 图并转白底 RGB 后以 base64 传模型（默认 v1）",
+        choices=["v1", "v1_paddle_ocr_text", "v1_paddle_ocr_image", "v2", "v3", "download_and_convert"],
+        help="workflow 版本：v1=默认流程；v1_paddle_ocr_text=学生答案走 Paddle OCR 文本；v1_paddle_ocr_image=学生答案图片+Paddle OCR 文本；v2=增加“欺骗作答判错”；v3=白板轨迹重建；download_and_convert=兼容旧配置的同类流程（默认 v1）",
     )
     parser.add_argument(
         "--as-image",
