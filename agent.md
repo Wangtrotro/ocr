@@ -9,6 +9,16 @@
 ### 实验模块
 看 `src/obg/experiments/` 和 `runs/_common/experiment_common.sh`，实验目录约定看 `runs/readme.md`。
 
+### 实验归档约定
+正式实验归档统一放在 `runs/{实验主题}/` 下，不额外固定某个业务线目录。
+如果某个主题下需要保留多次记录，再在该主题目录下按时间戳继续分层。
+
+要求：
+- 一级归档目录直接体现这次研究 / 实验的主题，不要写死成某条业务线的固定前缀
+- 不要把 `runs/analysis_feedback_archive/{实验主题}` 这类业务线目录误当成全局归档规范
+- 能复用已有实验目录时优先复用；需要新建归档时再按这个规则创建
+- 跨实验汇总结果仍放 `runs/all_report/`
+
 ### 实验结果呈现模块
 看 `src/obg/metrics/` 与 `src/obg/reporting/`，先产出 metrics 再渲染 report。
 跨实验总体报告统一使用 `src.obg.reporting.overall_report`，输出目录固定为 `runs/all_report/`。

@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import base64
+from io import BytesIO
 from pathlib import Path
 
 import requests
+from PIL import Image as PILImage
 
 from src.obg.infra.image_parts import is_http_url
 
@@ -52,6 +54,17 @@ def _download_bytes(url: str) -> bytes:
     return resp.content
 
 
+def _normalize_image_bytes(file_bytes: bytes) -> bytes:
+    """Convert arbitrary image bytes to white-background PNG bytes."""
+    with PILImage.open(BytesIO(file_bytes)) as image:
+        rgba = image.convert("RGBA")
+        white_bg = PILImage.new("RGB", rgba.size, "white")
+        white_bg.paste(rgba, mask=rgba.split()[-1])
+        buffer = BytesIO()
+        white_bg.save(buffer, format="PNG")
+        return buffer.getvalue()
+
+
 def _extract_markdown_text(payload: dict) -> str:
     result = payload.get("result")
     if not isinstance(result, dict):
@@ -77,6 +90,7 @@ def ocr_image(file_path_or_url: str) -> str:
         file_bytes = _download_bytes(file_path_or_url)
     else:
         file_bytes = _read_file_bytes(file_path_or_url)
+    file_bytes = _normalize_image_bytes(file_bytes)
 
     headers = {
         "Authorization": f"token {TOKEN}",

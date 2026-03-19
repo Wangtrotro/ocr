@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 import base64
+from io import BytesIO
 from unittest import TestCase
 from unittest.mock import Mock, patch
+
+from PIL import Image as PILImage
 
 from src.obg.infra.paddle_ocr import _extract_markdown_text, ocr_image
 
@@ -27,7 +30,12 @@ class PaddleOCRTests(TestCase):
     @patch("src.obg.infra.paddle_ocr.requests.post")
     @patch("src.obg.infra.paddle_ocr.requests.get")
     def test_ocr_image_remote_url_posts_base64_and_reads_markdown(self, mock_get, mock_post) -> None:
-        mock_get.return_value = Mock(content=b"image-bytes", raise_for_status=Mock())
+        image = PILImage.new("RGBA", (2, 1), (0, 0, 0, 0))
+        image.putpixel((1, 0), (0, 0, 0, 255))
+        buffer = BytesIO()
+        image.save(buffer, format="WEBP")
+
+        mock_get.return_value = Mock(content=buffer.getvalue(), raise_for_status=Mock())
         mock_post.return_value = Mock(
             raise_for_status=Mock(),
             json=Mock(
@@ -47,4 +55,5 @@ class PaddleOCRTests(TestCase):
         mock_post.assert_called_once()
         payload = mock_post.call_args.kwargs["json"]
         self.assertEqual(payload["fileType"], 1)
-        self.assertEqual(base64.b64decode(payload["file"]), b"image-bytes")
+        uploaded = base64.b64decode(payload["file"])
+        self.assertTrue(uploaded.startswith(b"\x89PNG\r\n\x1a\n"))
